@@ -129,7 +129,7 @@ await step('Duplicar, archivar y eliminar rutinas', async () => {
 
 let firstVolume = 0;
 await step('Entrenar desde rutina: registrar series, descanso, deshacer', async () => {
-  await go('/train');
+  await go('/train?tab=library');
   await page.getByRole('button', { name: 'Empezar Torso A' }).click();
   await page.getByRole('button', { name: 'Terminar' }).waitFor();
   const press = page.locator('section[aria-label="Press de banca con barra"]');
@@ -190,7 +190,7 @@ await step('Finalizar sesión y verificar métricas del resumen', async () => {
 });
 
 await step('Valores de la sesión anterior y récord en segunda sesión', async () => {
-  await go('/train');
+  await go('/train?tab=library');
   await page.getByRole('button', { name: 'Empezar Torso A' }).click();
   const press = page.locator('section[aria-label="Press de banca con barra"]');
   const prev = await press.locator('.last-time').innerText();
@@ -375,7 +375,7 @@ await step('Notificación al terminar el descanso con la app en segundo plano', 
   assert(await sw.isChecked(), 'el ajuste no quedó activado');
   await page.reload();
   assert(await page.getByRole('switch', { name: /^Notificación al terminar el descanso/ }).isChecked(), 'el ajuste no se guardó');
-  await go('/train');
+  await go('/train?tab=library');
   await page.getByRole('button', { name: 'Empezar Torso A' }).click();
   const press = page.locator('section[aria-label="Press de banca con barra"]');
   await press.getByLabel('Peso serie 1', { exact: true }).fill('60');
@@ -632,7 +632,106 @@ await step('Rutina vacía y datos incompletos', async () => {
   await page.getByRole('heading', { name: 'Hoy' }).waitFor();
 });
 
-const SCREENS = ['/', '/train', '/routines', '/progress', '/profile', '/history', '/body/weight', '/reviews', '/plan', '/exercises', `/reviews/${reviewId}`];
+await step('Plan de entrenamiento: activar, empezar sesión, quitar y retomar', async () => {
+  await go('/train?tab=plan');
+  await page.locator('.program-card', { hasText: 'Primeros pasos en el gimnasio' }).click();
+  await page.getByRole('heading', { name: 'Día 1 · Cuerpo completo A' }).waitFor();
+  await page.getByRole('button', { name: 'Empezar este plan' }).click();
+  await page.locator('.plan-active', { hasText: 'Primeros pasos en el gimnasio' }).waitFor();
+  await page.getByText('Semana 1 de 6').waitFor();
+  await shot('30-plan-activo');
+  await page.locator('.plan-active').getByRole('button', { name: 'Empezar' }).click();
+  await page.getByRole('button', { name: 'Terminar' }).waitFor();
+  await page.locator('.wex-name p', { hasText: 'Calentamiento ·' }).first().waitFor();
+  await page.getByRole('button', { name: 'Descartar entrenamiento' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
+  await page.getByRole('heading', { name: 'Hoy' }).waitFor();
+  await go('/train?tab=week');
+  assert((await page.locator('.week-day.planned, .week-day.done').count()) >= 1, 'la semana no muestra sesiones');
+  await go('/train?tab=plan');
+  await page.getByRole('button', { name: 'Quitar plan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitar plan' }).click();
+  await page.getByText('Quitaste «Primeros pasos en el gimnasio»').waitFor();
+  await page.getByRole('button', { name: 'Retomar plan' }).click();
+  await page.locator('.plan-active', { hasText: 'Primeros pasos en el gimnasio' }).waitFor();
+  await page.getByRole('button', { name: 'Quitar plan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitar plan' }).click();
+  await page.getByText('Quitaste «Primeros pasos en el gimnasio»').waitFor();
+});
+
+await step('Movilidad guiada para días de descanso y circuito por tiempo', async () => {
+  await go('/train?tab=week');
+  await page.getByRole('button', { name: 'Empezar movilidad: Hombros y espalda' }).click();
+  await page.getByRole('timer').waitFor();
+  await page.getByText('Prepárate').waitFor();
+  await page.getByRole('button', { name: 'Saltar' }).click();
+  await page.getByText('¡Vamos!').waitFor();
+  await shot('31-movilidad-guiada');
+  await page.getByRole('button', { name: 'Hecho, siguiente' }).click();
+  await page.getByText('Descanso', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Saltar' }).click();
+  await page.getByRole('button', { name: 'Hecho, siguiente' }).click();
+  await page.getByRole('button', { name: 'Pausar' }).click();
+  await page.getByRole('button', { name: 'Reanudar' }).click();
+  await page.getByRole('button', { name: 'Salir de la sesión' }).click();
+  await page.getByRole('alertdialog').getByText('Has completado 2 de 8 ejercicios').waitFor();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Guardar y salir' }).click();
+  await go('/history');
+  await page.getByText('Movilidad: Hombros y espalda').first().waitFor();
+  // Plan de circuito: la rutina se abre en el modo guiado con vueltas.
+  await go('/programs/circuito-casa');
+  await page.getByRole('button', { name: 'Empezar este plan' }).click();
+  await page.locator('.plan-active', { hasText: 'Circuito en casa' }).waitFor();
+  await go('/train?tab=library');
+  await page.getByRole('button', { name: 'Empezar Circuito A' }).click();
+  await page.getByText(/Vuelta 1 de 3/).waitFor();
+  await page.getByRole('button', { name: 'Salir de la sesión' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Salir' }).click();
+  await go('/train?tab=plan');
+  await page.getByRole('button', { name: 'Quitar plan' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitar plan' }).click();
+  await page.getByText('Quitaste «Circuito en casa»').waitFor();
+});
+
+await step('Máquina ocupada: alternativas con un toque durante el entrenamiento', async () => {
+  await go('/train?tab=library');
+  await page.getByRole('button', { name: 'Empezar Torso A' }).click();
+  const press = page.locator('section[aria-label="Press de banca con barra"]');
+  await press.getByRole('button', { name: '¿Ocupado? Ver alternativas' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Máquina ocupada' });
+  const first = dlg.getByRole('button', { name: /^Cambiar por / }).first();
+  const name = (await first.getAttribute('aria-label')).replace('Cambiar por ', '');
+  await first.click();
+  await page.locator(`section[aria-label="${name}"]`).waitFor();
+  assert((await page.locator('section[aria-label="Press de banca con barra"]').count()) === 0, 'no se cambió el ejercicio');
+  await page.getByRole('button', { name: 'Descartar entrenamiento' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Descartar' }).click();
+  await page.getByRole('heading', { name: 'Hoy' }).waitFor();
+});
+
+await step('Compartir una rutina y añadirla con un toque', async () => {
+  await go('/routines');
+  await page.getByRole('button', { name: /^Torso A, \d+ ejercicios/ }).first().click();
+  await page.getByRole('heading', { name: 'Músculos que trabaja' }).waitFor();
+  assert((await page.locator('.mm svg').count()) === 2, 'falta el mapa muscular de la rutina');
+  await page.getByRole('button', { name: 'Compartir' }).click();
+  const link = await page.locator('.share-link').innerText();
+  assert(/#\/share\?r=[A-Za-z0-9_-]+$/.test(link.trim()), 'enlace no válido: ' + link);
+  await page.keyboard.press('Escape');
+  await go(link.trim().split('#')[1]);
+  await page.getByRole('heading', { name: 'Torso A' }).waitFor();
+  const before = await page.evaluate(async () => (await new Promise((r) => { const q = indexedDB.open('draxivo'); q.onsuccess = () => { const t = q.result.transaction('routines').objectStore('routines').getAll(); t.onsuccess = () => r(t.result.length); }; })));
+  await page.getByRole('button', { name: 'Añadir a mis rutinas' }).click();
+  await page.getByRole('button', { name: 'Editar' }).waitFor();
+  const after = await page.evaluate(async () => (await new Promise((r) => { const q = indexedDB.open('draxivo'); q.onsuccess = () => { const t = q.result.transaction('routines').objectStore('routines').getAll(); t.onsuccess = () => r(t.result.length); }; })));
+  assert(after === before + 1, `no se añadió la rutina (${before} → ${after})`);
+  await go('/progress');
+  await page.getByRole('heading', { name: 'Mapa muscular' }).waitFor();
+  assert((await page.locator('.mm svg').count()) === 2, 'falta el mapa muscular en progreso');
+  await shot('32-mapa-muscular');
+});
+
+const SCREENS = ['/', '/train', '/train?tab=library', '/train?tab=plan', '/programs/torso-pierna', '/routines', '/progress', '/profile', '/history', '/body/weight', '/reviews', '/plan', '/exercises', `/reviews/${reviewId}`];
 for (const width of [320, 375, 390, 430]) {
   await step(`Sin desplazamiento horizontal a ${width}px`, async () => {
     await page.setViewportSize({ width, height: 800 });
@@ -640,8 +739,8 @@ for (const width of [320, 375, 390, 430]) {
       await go(s);
       await noHScroll(`${s} @${width}`);
     }
-    await go('/train');
-    await page.getByRole('button', { name: 'Empezar Torso A' }).click();
+    await go('/train?tab=library');
+    await page.getByRole('button', { name: 'Empezar Torso A' }).first().click();
     await page.locator('.set-row').first().waitFor();
     await noHScroll(`/workout @${width}`);
     if (width === 320) await shot('06-entreno-320');

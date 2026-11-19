@@ -37,7 +37,7 @@ export const routineSchema = z.object({
   category: z.string().max(200),
   folderId: id.nullable(),
   exercises: z.array(
-    z.object({ id, exerciseId: id, sets: z.array(plannedSet), restSec: nnum, notes: z.string().max(5000), supersetId: z.string().nullable(), effort }),
+    z.object({ id, exerciseId: id, sets: z.array(plannedSet), restSec: nnum, notes: z.string().max(5000), supersetId: z.string().nullable(), effort, block: z.enum(['warmup', 'main', 'cooldown']).optional() }),
   ),
   estimatedMin: nnum,
   notes: z.string().max(5000),
@@ -47,6 +47,10 @@ export const routineSchema = z.object({
   order: z.number(),
   createdAt: ts,
   updatedAt: ts,
+  circuit: z
+    .object({ rounds: z.number().int().min(1).max(20), workSec: z.number().int().min(5).max(600), restSec: z.number().int().min(0).max(600), roundRestSec: z.number().int().min(0).max(900) })
+    .nullable()
+    .optional(),
 });
 
 export const folderSchema = z.object({ id, name: z.string().min(1).max(200), order: z.number(), createdAt: ts, updatedAt: ts });
@@ -88,6 +92,7 @@ export const workoutSchema = z.object({
       supersetId: z.string().nullable(),
       effort,
       sets: z.array(workoutSet),
+      block: z.enum(['warmup', 'main', 'cooldown']).optional(),
     }),
   ),
   notes: z.string(),

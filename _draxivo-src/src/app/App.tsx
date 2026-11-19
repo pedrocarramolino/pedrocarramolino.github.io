@@ -28,6 +28,9 @@ import { Planner } from '../screens/Planner';
 import { Profile, DataScreen, AboutScreen } from '../screens/Profile';
 import { Onboarding } from '../screens/Onboarding';
 import { Generator } from '../screens/Generator';
+import { ProgramDetail } from '../screens/Programs';
+import { GuidedScreen } from '../screens/Guided';
+import { ShareImportScreen } from '../screens/Share';
 
 const TABS = [
   { id: 'home', label: 'Inicio', path: '/', icon: House },
@@ -44,9 +47,12 @@ function tabFor(seg: string | undefined): string {
     case 'train':
     case 'workout':
     case 'plan':
+    case 'programs':
+    case 'guided':
       return 'train';
     case 'routines':
     case 'exercises':
+    case 'share':
       return 'routines';
     case 'progress':
     case 'history':
@@ -73,6 +79,12 @@ function Screen() {
       return <WorkoutScreen />;
     case 'plan':
       return <Planner />;
+    case 'programs':
+      return <ProgramDetail id={b ?? ''} />;
+    case 'share':
+      return <ShareImportScreen />;
+    case 'guided':
+      return <GuidedScreen kind={b ?? ''} id={c ?? ''} />;
     case 'routines':
       if (!b) return <Routines />;
       if (b === 'new') return <RoutineEditor id={null} />;
@@ -141,7 +153,7 @@ function Shell() {
   const { settings } = useSettings();
   const { segments, path } = useRoute();
   const tab = tabFor(segments[0]);
-  const fullscreen = segments[0] === 'workout' || (segments[0] === 'history' && segments[2] === 'edit');
+  const fullscreen = segments[0] === 'workout' || segments[0] === 'guided' || (segments[0] === 'history' && segments[2] === 'edit');
   const active = useQuery(getActiveWorkout, ['workouts']);
   if (!settings.onboarded) return <Onboarding />;
   return (

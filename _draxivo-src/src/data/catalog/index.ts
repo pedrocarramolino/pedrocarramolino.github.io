@@ -5,12 +5,26 @@ import { CARDIO, CORE, FULL_BODY, MOBILITY } from './core';
 import { CALVES, GLUTES, HAMSTRINGS, QUADS } from './legs';
 import { PATTERN_GUIDE } from './patterns';
 import { BACK, CHEST, SHOULDERS } from './upper';
+import { EXTRA } from './extra';
 import type { CatalogEntry, Level } from './types';
 
 export type { CatalogEntry, Level, Pattern, Role } from './types';
 export { PATTERN_LABEL } from './patterns';
 
-export const CATALOG: CatalogEntry[] = [...CHEST, ...BACK, ...SHOULDERS, ...BICEPS, ...TRICEPS, ...FOREARMS, ...QUADS, ...HAMSTRINGS, ...GLUTES, ...CALVES, ...CORE, ...FULL_BODY, ...CARDIO, ...MOBILITY];
+/** Ejercicios a una mano o a una pierna de la biblioteca original: se cuentan por cada lado. */
+const PER_SIDE = new Set([
+  'remo-mancuerna', 'curl-concentrado', 'patada-triceps', 'bulgara', 'step-up', 'peso-muerto-una-pierna', 'gemelo-peso-corporal', 'plancha-lateral',
+  'zancada-atras', 'zancada-lateral', 'zancada-kettlebell', 'bulgara-peso-corporal', 'subidas-escalon', 'prensa-unilateral', 'pistol',
+  'peso-muerto-una-pierna-mancuerna', 'hip-thrust-una-pierna', 'puente-gluteo-una-pierna', 'patada-gluteo-cuadrupedia', 'abduccion-tumbado',
+  'almeja-banda', 'patada-gluteo-polea', 'patada-gluteo-maquina', 'jalon-unilateral', 'extension-unilateral-polea', 'elevaciones-laterales-polea',
+  'curl-predicador-mancuerna', 'remo-kettlebell', 'swing-una-mano', 'paseo-maleta', 'bird-dog', 'dead-bug', 'curl-muneca-mancuerna', 'tobillo-pared',
+  'estiramiento-isquios', 'movilidad-cadera',
+]);
+
+export const CATALOG: CatalogEntry[] = [
+  ...CHEST, ...BACK, ...SHOULDERS, ...BICEPS, ...TRICEPS, ...FOREARMS, ...QUADS, ...HAMSTRINGS, ...GLUTES, ...CALVES, ...CORE, ...FULL_BODY, ...CARDIO, ...MOBILITY,
+  ...EXTRA,
+].map((e) => (PER_SIDE.has(e.id) ? { ...e, perSide: true } : e));
 
 const BY_ID = new Map(CATALOG.map((e) => [e.id, e]));
 
@@ -51,7 +65,8 @@ export function guideFor(ex: Pick<Exercise, 'id'>) {
   const e = catalogEntry(ex);
   if (!e) return null;
   const p = PATTERN_GUIDE[e.pattern];
-  return { entry: e, steps: e.steps, tips: [...e.tips, ...p.tips], mistakes: [...e.mistakes, ...p.mistakes] };
+  const side = e.perSide ? ['Las repeticiones o el tiempo son por cada lado: haz todas con un lado y luego con el otro, empezando por el más débil.'] : [];
+  return { entry: e, steps: e.steps, tips: [...side, ...e.tips, ...p.tips], mistakes: [...e.mistakes, ...p.mistakes] };
 }
 
 /**

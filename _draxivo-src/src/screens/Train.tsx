@@ -1,25 +1,23 @@
-import { CalendarDays, History as HistoryIcon, ListChecks, Play, Plus, WandSparkles } from 'lucide-react';
+// Entrenar: «Tu semana» (hoy y los próximos días), «Tu biblioteca» (rutinas propias) y «Plan».
+import { CalendarDays, Check, History as HistoryIcon, ListChecks, Play, Plus, Timer, WandSparkles } from 'lucide-react';
 import { useQuery } from '../app/hooks';
-import { navigate } from '../app/router';
+import { navigate, useRoute } from '../app/router';
 import { getActiveWorkout, listPlan } from '../db/repo';
-import { fmtMinutes, relativeDay, today } from '../lib/dates';
-import { Button, Empty, List, Page, Row, Section } from '../ui/kit';
-import { useRoutines, useStartWorkout, useWorkouts } from './shared';
+import { addDays, fmtMinutes, relativeDay, today, weekStart, WEEKDAYS_ABBR } from '../lib/dates';
+import { Button, Empty, List, Page, Row, Section, Segmented, cx } from '../ui/kit';
+import { useRoutines, useStartRoutine, useStartWorkout, useWorkouts } from './shared';
 import { useSettings } from '../app/context';
 import { estimateRoutineMinutes } from '../db/repo';
+import { MobilitySessions } from './Guided';
+import { PlanTab } from './Programs';
+
+type Tab = 'week' | 'library' | 'plan';
 
 export function Train() {
-  const { settings } = useSettings();
-  const routines = useRoutines();
-  const workouts = useWorkouts();
-  const plan = useQuery(listPlan, ['plan']);
+  const { query } = useRoute();
+  const tab = (['week', 'library', 'plan'].includes(query.get('tab') ?? '') ? query.get('tab') : 'week') as Tab;
   const active = useQuery(getActiveWorkout, ['workouts']);
   const start = useStartWorkout();
-  const t = today();
-  const todays = (plan ?? []).filter((p) => p.date === t);
-  const usable = (routines ?? []).filter((r) => !r.archived && !r.isTemplate);
-  const lastUse = (id: string) => workouts?.find((w) => w.routineId === id);
-
   return (
     <Page title="Entrenar">
       {active ? (
@@ -39,18 +37,61 @@ export function Train() {
           Entrenamiento libre
         </Button>
       )}
+      <div className="mt" />
+      <Segmented
+        label="Sección"
+        value={tab}
+        onChange={(t) => navigate(`/train?tab=${t}`, { replace: true })}
+        options={[
+          { value: 'week', label: 'Tu semana' },
+          { value: 'library', label: 'Tu biblioteca' },
+          { value: 'plan', label: 'Plan' },
+        ]}
+      />
+      {tab === 'week' && <WeekTab />}
+      {tab === 'library' && <LibraryTab />}
+      {tab === 'plan' && <PlanTab />}
+    </Page>
+  );
+}
 
-      {todays.length > 0 && (
-        <Section title="Planificado para hoy">
+function WeekTab() {
+  const routines = useRoutines();
+  const workouts = useWorkouts();
+  const plan = useQuery(listPlan, ['plan']);
+  const startRoutine = useStartRoutine();
+  const t = today();
+  const ws = weekStart(t);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i));
+  const todays = (plan ?? []).filter((p) => p.date === t);
+  const restToday = todays.some((p) => p.kind === 'rest') || !todays.length;
+
+  return (
+    <>
+      <div className="week-strip" role="list" aria-label="Esta semana">
+        {days.map((d, i) => {
+          const planned = (plan ?? []).filter((p) => p.date === d && p.kind === 'routine');
+          const done = (workouts ?? []).filter((w) => w.date === d && w.status === 'completed');
+          return (
+            <div key={d} role="listitem" className={cx('week-day', d === t && 'today', done.length > 0 && 'done', planned.length > 0 && !done.length && 'planned')} aria-label={`${WEEKDAYS_ABBR[i]}: ${done.length ? 'entrenado' : planned.length ? 'planificado' : 'libre'}`}>
+              <span>{WEEKDAYS_ABBR[i]}</span>
+              <span className="week-dot">{done.length ? <Check size={14} strokeWidth={3} /> : planned.length ? '•' : ''}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <Section title="Hoy" action={<button className="link" onClick={() => navigate('/plan')}>Planificar</button>}>
+        {todays.filter((p) => p.kind === 'routine').length ? (
           <List>
             {todays.map((p) => {
               if (p.kind === 'rest') return <Row key={p.id} title="Día de descanso" subtitle={p.note || undefined} />;
               const r = routines?.find((x) => x.id === p.routineId);
               const done = workouts?.some((w) => w.date === t && w.routineId === p.routineId);
               return (
-                <Row key={p.id} title={r?.name ?? 'Rutina eliminada'} subtitle={done ? 'Completada' : 'Pendiente'}>
+                <Row key={p.id} title={r?.name ?? 'Rutina eliminada'} subtitle={done ? 'Completada' : `${r?.circuit ? 'Circuito guiado · ' : ''}${p.note || 'Pendiente'}`}>
                   {r && !done && (
-                    <Button size="sm" variant="tinted" icon={<Play size={16} />} onClick={() => start(r.id, p.id)}>
+                    <Button size="sm" variant="tinted" icon={r.circuit ? <Timer size={16} /> : <Play size={16} />} onClick={() => startRoutine(r, p.id)} aria-label={`Empezar ${r.name}`}>
                       Empezar
                     </Button>
                   )}
@@ -58,10 +99,47 @@ export function Train() {
               );
             })}
           </List>
-        </Section>
-      )}
+        ) : (
+          <Empty icon={<CalendarDays size={24} />} title={todays.length ? 'Día de descanso' : 'Nada planificado para hoy'} text="Elige un plan, planifica tu semana o haz una sesión de movilidad." action={<Button variant="tinted" onClick={() => navigate('/train?tab=plan', { replace: true })}>Ver planes</Button>} />
+        )}
+      </Section>
 
-      <Section title="Empezar desde una rutina" action={<button className="link" onClick={() => navigate('/routines')}>Gestionar</button>}>
+      <NextDays days={days.filter((d) => d > t)} />
+
+      <Section title={restToday ? 'Movilidad para hoy' : 'Movilidad para días de descanso'}>
+        <MobilitySessions />
+      </Section>
+    </>
+  );
+}
+
+function NextDays({ days }: { days: string[] }) {
+  const plan = useQuery(listPlan, ['plan']);
+  const routines = useRoutines();
+  const upcoming = (plan ?? []).filter((p) => days.includes(p.date) && p.kind === 'routine');
+  if (!upcoming.length) return null;
+  return (
+    <Section title="Próximos días">
+      <List>
+        {upcoming.map((p) => {
+          const r = routines?.find((x) => x.id === p.routineId);
+          return <Row key={p.id} title={r?.name ?? 'Rutina eliminada'} subtitle={relativeDay(p.date)} onClick={r ? () => navigate(`/routines/${r.id}`) : undefined} chevron={!!r} />;
+        })}
+      </List>
+    </Section>
+  );
+}
+
+function LibraryTab() {
+  const { settings } = useSettings();
+  const routines = useRoutines();
+  const workouts = useWorkouts();
+  const startRoutine = useStartRoutine();
+  const usable = (routines ?? []).filter((r) => !r.archived && !r.isTemplate);
+  const lastUse = (id: string) => workouts?.find((w) => w.routineId === id);
+  return (
+    <>
+      <Section title="Tus rutinas" action={<button className="link" onClick={() => navigate('/routines')}>Gestionar</button>}>
         {usable.length ? (
           <List>
             {usable.map((r) => {
@@ -70,10 +148,10 @@ export function Train() {
                 <Row
                   key={r.id}
                   title={r.name}
-                  subtitle={`${r.exercises.length} ejercicios · ~${fmtMinutes(r.estimatedMin ?? estimateRoutineMinutes(r, settings.defaultRestSec))}${lu ? ` · última vez ${relativeDay(lu.date).toLowerCase()}` : ''}`}
+                  subtitle={`${r.circuit ? 'Circuito · ' : ''}${r.exercises.length} ejercicios · ~${fmtMinutes(r.estimatedMin ?? estimateRoutineMinutes(r, settings.defaultRestSec))}${lu ? ` · última vez ${relativeDay(lu.date).toLowerCase()}` : ''}`}
                   chevron={false}
                 >
-                  <Button size="sm" variant="tinted" icon={<Play size={16} />} onClick={() => start(r.id)} aria-label={`Empezar ${r.name}`}>
+                  <Button size="sm" variant="tinted" icon={r.circuit ? <Timer size={16} /> : <Play size={16} />} onClick={() => startRoutine(r)} aria-label={`Empezar ${r.name}`}>
                     Empezar
                   </Button>
                 </Row>
@@ -81,10 +159,9 @@ export function Train() {
             })}
           </List>
         ) : (
-          <Empty icon={<ListChecks size={24} />} title="Sin rutinas" text="Crea una rutina para empezar con tus ejercicios ya preparados." action={<Button variant="tinted" onClick={() => navigate('/routines/new')}>Crear rutina</Button>} />
+          <Empty icon={<ListChecks size={24} />} title="Sin rutinas" text="Crea una rutina, genera una o empieza un plan." action={<Button variant="tinted" onClick={() => navigate('/routines/new')}>Crear rutina</Button>} />
         )}
       </Section>
-
       <Section>
         <List>
           <Row icon={<WandSparkles size={20} />} title="Generar rutina" subtitle="Según músculos, tiempo y material" onClick={() => navigate('/routines/generate')} />
@@ -93,6 +170,6 @@ export function Train() {
           <Row icon={<ListChecks size={20} />} title="Biblioteca de ejercicios" onClick={() => navigate('/exercises')} />
         </List>
       </Section>
-    </Page>
+    </>
   );
 }

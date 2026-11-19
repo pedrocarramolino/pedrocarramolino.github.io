@@ -8,11 +8,12 @@ import { emptyRoutine, estimateRoutineMinutes, getRoutine, listFolders, newPlann
 import { CATEGORIES, GOALS, SET_TYPES, usesDistance, usesReps, usesWeight } from '../lib/labels';
 import { fmtMinutes, fmtSeconds } from '../lib/dates';
 import { fromDisplayWeight, toDisplayWeight, wUnit } from '../lib/units';
-import { ActionMenu, Button, Empty, Field, IconButton, Input, Loading, NumberInput, Page, Section, Select, Sheet, TextArea, cx, useConfirm } from '../ui/kit';
+import { ActionMenu, Button, Empty, Field, IconButton, Input, Loading, NumberInput, Page, Section, Select, Sheet, Stepper, TextArea, Toggle, cx, useConfirm } from '../ui/kit';
 import { ReorderList } from '../ui/reorder';
 import { ExerciseArt } from '../ui/ExerciseArt';
 import { ExercisePicker, useExerciseMap } from './shared';
 import { ExerciseGuideSheet, exerciseMeta } from './ExerciseGuide';
+import { catalogEntry } from '../data/catalog';
 import { uid } from '../lib/id';
 
 const RESTS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
@@ -163,6 +164,35 @@ export function RoutineEditor({ id }: { id: string | null }) {
         </div>
       </div>
 
+      <div className="panel">
+        <Toggle
+          checked={!!r.circuit}
+          onChange={(on) => set({ circuit: on ? { rounds: 3, workSec: 40, restSec: 20, roundRestSec: 60 } : null })}
+          label="Formato circuito guiado"
+          description="La app marca el tiempo de cada ejercicio, los descansos y las vueltas."
+        />
+        {r.circuit && (
+          <div className="circuit-grid">
+            <div className="circuit-item">
+              <span>Vueltas</span>
+              <Stepper label="vueltas" value={r.circuit.rounds} min={1} max={10} onChange={(v) => set({ circuit: { ...r.circuit!, rounds: v } })} />
+            </div>
+            <div className="circuit-item">
+              <span>Trabajo (s)</span>
+              <Stepper label="segundos de trabajo" value={r.circuit.workSec} min={10} max={300} step={5} onChange={(v) => set({ circuit: { ...r.circuit!, workSec: v } })} />
+            </div>
+            <div className="circuit-item">
+              <span>Descanso (s)</span>
+              <Stepper label="segundos de descanso" value={r.circuit.restSec} min={0} max={180} step={5} onChange={(v) => set({ circuit: { ...r.circuit!, restSec: v } })} />
+            </div>
+            <div className="circuit-item">
+              <span>Entre vueltas (s)</span>
+              <Stepper label="descanso entre vueltas" value={r.circuit.roundRestSec} min={0} max={300} step={15} onChange={(v) => set({ circuit: { ...r.circuit!, roundRestSec: v } })} />
+            </div>
+          </div>
+        )}
+      </div>
+
       <Section
         title={`Ejercicios · ${r.exercises.length}`}
         action={
@@ -203,8 +233,8 @@ export function RoutineEditor({ id }: { id: string | null }) {
                     <span>#</span>
                     {usesReps(tracking) ? (
                       <>
-                        <span>Reps mín.</span>
-                        <span>Reps máx.</span>
+                        <span>{catalogEntry(e.exerciseId)?.perSide ? 'Mín./lado' : 'Reps mín.'}</span>
+                        <span>{catalogEntry(e.exerciseId)?.perSide ? 'Máx./lado' : 'Reps máx.'}</span>
                       </>
                     ) : (
                       <>
@@ -332,6 +362,10 @@ export function RoutineEditor({ id }: { id: string | null }) {
                   onSelect: () => toggleSuperset(menuEx.id),
                   hidden: menuIdx === r.exercises.length - 1,
                 },
+                ...(['warmup', 'main', 'cooldown'] as const).map((b) => ({
+                  label: `${(menuEx.block ?? 'main') === b ? '✓ ' : ''}${BLOCK_LABEL[b]}`,
+                  onSelect: () => set({ exercises: r.exercises.map((x) => (x.id === menuEx.id ? { ...x, block: b } : x)) }),
+                })),
                 { label: 'Subir', onSelect: () => set({ exercises: swap(r.exercises, menuIdx, menuIdx - 1) }), hidden: menuIdx === 0 },
                 { label: 'Bajar', onSelect: () => set({ exercises: swap(r.exercises, menuIdx, menuIdx + 1) }), hidden: menuIdx === r.exercises.length - 1 },
                 { label: 'Duplicar ejercicio', onSelect: () => set({ exercises: [...r.exercises.slice(0, menuIdx + 1), { ...menuEx, id: uid(), supersetId: null, sets: menuEx.sets.map((s) => ({ ...s, id: uid() })) }, ...r.exercises.slice(menuIdx + 1)] }) },
@@ -344,6 +378,8 @@ export function RoutineEditor({ id }: { id: string | null }) {
     </Page>
   );
 }
+
+const BLOCK_LABEL = { warmup: 'Bloque: calentamiento', main: 'Bloque: principal', cooldown: 'Bloque: estiramientos' } as const;
 
 function swap<T>(arr: T[], a: number, b: number): T[] {
   if (b < 0 || b >= arr.length) return arr;

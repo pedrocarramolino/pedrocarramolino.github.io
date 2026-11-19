@@ -408,12 +408,12 @@ export function AboutScreen() {
       <div style={{ textAlign: 'center', padding: '8px 0 16px' }}>
         <LogoMark size={64} />
         <h2 style={{ marginTop: 10, letterSpacing: '0.14em', fontSize: 18 }}>DRAXIVO</h2>
-        <p className="small muted">Train with purpose</p>
+        <p className="small muted">Versión 2.0 · Train with purpose</p>
       </div>
       <Section title="Privacidad">
         <div className="panel stack small">
           <p>DRAXIVO funciona sin cuenta. Todos tus datos —incluidas las fotos y las medidas corporales— se guardan sólo en este dispositivo, dentro del almacenamiento del navegador (IndexedDB).</p>
-          <p>La aplicación no envía datos a ningún servidor, no usa analítica, publicidad ni rastreadores. Sólo salen del dispositivo los archivos que tú exportas.</p>
+          <p>La aplicación no usa analítica, publicidad ni rastreadores. Sólo salen del dispositivo los archivos que tú exportas, los enlaces de rutinas que decides compartir y, si activas los avisos push del descanso, la dirección de aviso de tu dispositivo y la hora de fin del descanso (el servidor no guarda nada).</p>
           <p>No hay sincronización entre dispositivos. Para pasar tus datos a otro dispositivo, exporta una copia JSON e impórtala allí.</p>
         </div>
       </Section>

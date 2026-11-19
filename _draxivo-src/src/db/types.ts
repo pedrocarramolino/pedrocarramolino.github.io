@@ -79,6 +79,9 @@ export interface PlannedSet {
   distanceM: number | null;
 }
 
+/** Parte de la sesión: calentamiento, bloque principal o estiramientos finales. */
+export type RoutineBlock = 'warmup' | 'main' | 'cooldown';
+
 export interface RoutineExercise {
   id: ID;
   exerciseId: ID;
@@ -87,6 +90,16 @@ export interface RoutineExercise {
   notes: string;
   supersetId: string | null;
   effort: EffortMetric;
+  /** Opcional: si falta, es del bloque principal. */
+  block?: RoutineBlock;
+}
+
+/** Rutina en formato circuito: trabajo y descanso por tiempo, guiado por la app. */
+export interface CircuitConfig {
+  rounds: number;
+  workSec: number;
+  restSec: number;
+  roundRestSec: number;
 }
 
 export interface Folder {
@@ -113,6 +126,8 @@ export interface Routine {
   order: number;
   createdAt: number;
   updatedAt: number;
+  /** Opcional: rutina en formato circuito. */
+  circuit?: CircuitConfig | null;
 }
 
 export interface WorkoutSet {
@@ -142,6 +157,8 @@ export interface WorkoutExercise {
   supersetId: string | null;
   effort: EffortMetric;
   sets: WorkoutSet[];
+  /** Bloque de la rutina de origen (calentamiento, principal o estiramientos). */
+  block?: RoutineBlock;
 }
 
 export interface RestTimer {

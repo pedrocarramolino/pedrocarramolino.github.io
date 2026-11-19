@@ -2975,3 +2975,478 @@ input.chip {
 .guide-list-warn svg {
   color: var(--warn);
 }
+
+/* ---------- DRAXIVO 2.0: semana, planes, movilidad y sesiones guiadas ---------- */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 14px 0 4px;
+}
+.week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text-2);
+  text-transform: capitalize;
+}
+.week-day.today {
+  outline: 2px solid var(--blue);
+  color: var(--text);
+  font-weight: 700;
+}
+.week-dot {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: 18px;
+  line-height: 1;
+}
+.week-day.planned .week-dot {
+  color: var(--blue);
+}
+.week-day.done .week-dot {
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+.plan-active {
+  margin-top: 16px;
+}
+.plan-active-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.plan-active-title {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin: 10px 0 2px;
+}
+.plan-active .progress {
+  margin-top: 12px;
+}
+.plan-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.plan-next > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.plan-next strong {
+  overflow-wrap: anywhere;
+}
+.program-list {
+  display: grid;
+  gap: 10px;
+}
+.program-card,
+.mob-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  color: inherit;
+  box-shadow: var(--shadow);
+}
+.program-card.current {
+  outline: 2px solid var(--blue);
+}
+.program-card:active,
+.mob-card:active {
+  background: var(--surface-2);
+}
+.program-card-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+.program-card-text,
+.mob-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.program-card-text strong,
+.mob-card-text strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.program-card-kind {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--blue);
+}
+.mob-grid {
+  display: grid;
+  gap: 10px;
+}
+.mob-card {
+  align-items: center;
+}
+.mob-card:disabled {
+  opacity: 0.5;
+}
+.mob-card .exercise-art {
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.mob-card-text > span {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.mob-card-sum {
+  font-size: 13px !important;
+}
+
+/* Sesión guiada a pantalla completa */
+.guided {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top) + 8px) 16px calc(var(--safe-bottom) + 12px);
+  background: var(--bg);
+  max-width: var(--app-w);
+  margin: 0 auto;
+}
+.guided-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guided-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.guided-meta strong {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.guided-meta span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.guided-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  margin: 10px 0 12px;
+  overflow: hidden;
+}
+.guided-progress span {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.2s linear;
+}
+.guided-art {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--art-bg);
+  max-height: 34dvh;
+  display: flex;
+  justify-content: center;
+}
+.guided-art .exercise-art {
+  width: min(100%, 46dvh);
+}
+.guided-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 14px;
+}
+.guided-phase {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+}
+.guided-rest .guided-phase,
+.guided-roundRest .guided-phase,
+.guided-ready .guided-phase {
+  color: var(--text-2);
+}
+.guided-name {
+  font-size: 26px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.guided-sub {
+  font-size: 15px;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+.guided-clock {
+  position: relative;
+  width: min(44vw, 180px);
+  aspect-ratio: 1;
+  margin: 14px 0 10px;
+  display: grid;
+  place-items: center;
+}
+.guided-clock svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.guided-ring-bg {
+  fill: none;
+  stroke: var(--surface-2);
+  stroke-width: 9;
+}
+.guided-ring {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.2s linear;
+}
+.guided-rest .guided-ring,
+.guided-roundRest .guided-ring,
+.guided-ready .guided-ring {
+  stroke: var(--text-3);
+}
+.guided-clock > span {
+  font-size: clamp(34px, 11vw, 52px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.guided-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+  max-width: 100%;
+  text-align: left;
+}
+.guided-next .exercise-art {
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.guided-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-top: 12px;
+}
+.guided-controls .icon-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.guided-play {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+.guided-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 0;
+}
+.guided-done-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  margin-bottom: 14px;
+}
+.guided-done h2 {
+  font-size: 24px;
+  font-weight: 750;
+}
+
+/* Mapa muscular */
+.mm-figs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mm-fig {
+  margin: 0;
+  text-align: center;
+}
+.mm-fig svg {
+  width: 100%;
+  max-height: 260px;
+}
+.mm-fig figcaption {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.mm-body {
+  fill: var(--surface-3);
+}
+.mm-m {
+  stroke: var(--surface);
+  stroke-width: 0.8;
+}
+.mm-l0 {
+  fill: var(--surface-2);
+  background: var(--surface-2);
+}
+.mm-l1 {
+  fill: color-mix(in srgb, var(--blue) 28%, var(--surface-2));
+  background: color-mix(in srgb, var(--blue) 28%, var(--surface-2));
+}
+.mm-l2 {
+  fill: color-mix(in srgb, var(--blue) 52%, var(--surface-2));
+  background: color-mix(in srgb, var(--blue) 52%, var(--surface-2));
+}
+.mm-l3 {
+  fill: color-mix(in srgb, var(--blue) 78%, var(--surface-2));
+  background: color-mix(in srgb, var(--blue) 78%, var(--surface-2));
+}
+.mm-l4 {
+  fill: var(--blue);
+  background: var(--blue);
+}
+.mm-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 8px;
+}
+.mm-legend i,
+.mm-list i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.mm-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mm-list li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+}
+.mm-list strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.block-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  margin: 8px 4px 0;
+}
+.share-link {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+  max-height: 96px;
+  overflow: auto;
+  user-select: all;
+}
+.wex-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 6px;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.circuit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.circuit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.news-card {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--blue-soft);
+  color: var(--blue-ink);
+}
+.news-card ul {
+  margin: 6px 0 12px;
+  padding-left: 18px;
+  font-size: 14px;
+  display: grid;
+  gap: 4px;
+}

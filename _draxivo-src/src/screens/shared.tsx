@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Info, Plus } from 'lucide-react';
 import { ExerciseFilters, ExerciseGuideSheet, exerciseMeta, useExerciseFilter } from './ExerciseGuide';
-import type { Equipment, Exercise, MovementType, MuscleGroup, TrackingType } from '../db/types';
+import type { Equipment, Exercise, MovementType, MuscleGroup, Routine, TrackingType } from '../db/types';
 import { useQuery } from '../app/hooks';
 import { getActiveWorkout, listBodyWeights, listExercises, listRoutines, listWorkouts, saveBodyWeight, saveExercise, startWorkout } from '../db/repo';
 import { Button, DateInput, Field, Input, Select, Sheet, TextArea, WheelPicker, cx, NumberInput, useConfirm } from '../ui/kit';
@@ -41,6 +41,20 @@ export function useStartWorkout() {
     } catch (e) {
       toast((e as Error).message, { tone: 'error' });
     }
+  };
+}
+
+/** Empieza una rutina: las de formato circuito se abren en el modo guiado por tiempo. */
+export function useStartRoutine() {
+  const start = useStartWorkout();
+  const toast = useToast();
+  return async (r: Routine, planEntryId?: string | null) => {
+    if (r.circuit) {
+      if (await getActiveWorkout()) return toast('Termina o descarta el entrenamiento en curso antes de empezar un circuito.', { tone: 'error' });
+      navigate(`/guided/routine/${r.id}`);
+      return;
+    }
+    return start(r.id, planEntryId);
   };
 }
 

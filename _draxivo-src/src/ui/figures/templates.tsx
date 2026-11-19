@@ -45,6 +45,8 @@ const held = (imp: Imp, two = true) => (j: Joints) => {
       return { front: kettlebell(rel(j.ha, 0, 4)) };
     case 'band':
       return { back: band(j.to, j.ha, rel(j.ha, 3, 14)) };
+    case 'cable':
+      return { back: line([14, 80], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.2" className="a-dark" /> };
     default:
       return {};
   }
@@ -1595,6 +1597,185 @@ function slam(): Template {
   };
 }
 
+
+// ---------- Estiramientos y movilidad ----------
+function quadStretch(): Template {
+  return {
+    a: stand({ arm: { to: [61, 52] } }),
+    b: stand({ arm: { to: [48, 58] }, leg2: { pts: [[60, 67], [47, 58]] }, foot2: 160 }),
+    track: ankle,
+  };
+}
+
+function hipFlexorStretch(reach = false): Template {
+  const kneel: SidePose['leg2'] = { pts: [[46, 83], [30, 83]] };
+  const p = (h: V, arm: SidePose['arm']): SidePose => ({ hip: h, torso: 180, arm, leg: { pts: [[h[0] + 17, h[1] + 1], [h[0] + 18, 84]] }, foot: 90, leg2: kneel, foot2: 200 });
+  return reach
+    ? { a: p([56, 64], { to: [72, 66] }), b: p([60, 66], { to: [64, 14] }), scene: mat(20, 100), track: hand, scale: 0.92 }
+    : { a: p([56, 64], { to: [66, 66] }), b: p([62, 66], { to: [72, 66] }), scene: mat(20, 100), track: hip };
+}
+
+function childPose(): Template {
+  const p = (h: V, reach: number): SidePose => ({ hip: h, torso: 97, head: 8, arm: { to: [reach, 82] }, leg: { pts: [[53, 82], [36, 84]] }, foot: -90 });
+  return { a: p([38, 70], 86), b: p([35, 74], 94), scene: mat(20, 100), track: hip };
+}
+
+function cobra(): Template {
+  return {
+    a: { hip: [50, 80], torso: 92, arm: { pts: [[70, 82], [76, 83]] }, leg: { to: [15, 82] }, foot: 0 },
+    b: { hip: [50, 80], torso: 112, head: -10, arm: { to: [76, 83] }, leg: { to: [15, 82] }, foot: 0, arch: 4 },
+    scene: mat(8, 100),
+    track: neck,
+  };
+}
+
+function downDog(): Template {
+  return {
+    a: { hip: [54, 52], torso: 60, arm: { to: [88, 84] }, leg: { to: [36, 84] } },
+    b: { hip: [52, 46], torso: 52, arm: { to: [88, 84] }, leg: { to: [38, 84] }, foot: 120 },
+    scene: mat(26, 98),
+    track: hip,
+  };
+}
+
+function butterfly(): Template {
+  const p = (k: number): FrontPose => ({ front: true, hip: [60, 74], armL: { to: [57, 80] }, armR: { to: [63, 80] }, legL: { pts: [[44, 80 + k], [58, 83]] }, legR: { pts: [[76, 80 + k], [62, 83]] }, noFeet: true });
+  return { a: p(-4), b: p(2), scene: mat(30, 90), track: (j) => j.kn };
+}
+
+function chestStretch(): Template {
+  return {
+    a: stand({ hip: [58, 49], arm: { to: [56, 52] } }),
+    b: stand({ hip: [62, 49], torso: 182, arm: { to: [40, 30] } }),
+    scene: wall(38),
+    track: hand,
+  };
+}
+
+function crossBody(): Template {
+  return {
+    a: standF({}),
+    b: standF({ armR: { pts: [[64, 32], [44, 31]] }, armL: { pts: [[48, 38], [54, 32]] } }),
+    track: (j) => j.ha2,
+  };
+}
+
+function tricepsStretch(): Template {
+  const s = shoulderOf(HIP, 180);
+  return {
+    a: stand({ arm: { to: rel(s, 3, 26) } }),
+    b: stand({ arm: { pts: [rel(s, 3, -14), rel(s, -8, -4)] } }),
+    track: hand,
+    scale: 0.92,
+  };
+}
+
+function calfStretch(): Template {
+  return {
+    a: { hip: [62, 50], torso: 172, arm: { to: [92, 32] }, leg: { to: [72, 84] }, leg2: { to: [46, 84] }, foot2: 90 },
+    b: { hip: [66, 52], torso: 160, arm: { to: [92, 32] }, leg: { to: [74, 84] }, leg2: { to: [40, 84] }, foot2: 90 },
+    scene: wall(96),
+    track: hip,
+  };
+}
+
+function figureFour(): Template {
+  const h: V = [58, 80];
+  return {
+    a: { hip: h, torso: -90, arm: { to: [58, 83] }, leg: { pts: [[66, 64], [80, 72]] }, leg2: { pts: [[70, 66], [62, 60]] }, foot: 180, foot2: 90 },
+    b: { hip: h, torso: -96, arm: { to: [66, 64] }, leg: { pts: [[62, 62], [76, 66]] }, leg2: { pts: [[68, 62], [60, 56]] }, foot: 180, foot2: 90 },
+    scene: mat(8, 100),
+    track: (j) => j.kn,
+  };
+}
+
+function seatedTwist(): Template {
+  return {
+    a: { hip: [46, 80], torso: 180, arm: { to: [52, 72] }, leg: { to: [82, 82] }, leg2: { pts: [[60, 66], [62, 82]] }, foot: 180 },
+    b: { hip: [46, 80], torso: 176, head: -40, arm: { to: [30, 80] }, arm2: { pts: [[54, 60], [62, 66]] }, leg: { to: [82, 82] }, leg2: { pts: [[60, 66], [62, 82]] }, foot: 180 },
+    scene: mat(20, 96),
+    track: hand,
+  };
+}
+
+function sideBend(withDb = false): Template {
+  return {
+    a: standF({ armL: { to: [49, 52] }, armR: withDb ? { to: [72, 51] } : { to: [64, 2] } }),
+    b: standF({ torso: 196, armL: { to: [42, 56] }, armR: withDb ? { to: [68, 54] } : { to: [40, 8] } }),
+    gear: withDb ? (j) => ({ front: dumbbellFront(j.ha, true) }) : undefined,
+    track: hand,
+    scale: withDb ? 1 : 0.9,
+  };
+}
+
+function kneeHug(): Template {
+  const h: V = [58, 80];
+  return {
+    a: { hip: h, torso: -90, arm: { to: [58, 83] }, leg: { to: [94, 80] }, foot: 180 },
+    b: { hip: h, torso: -96, arm: { to: [62, 62] }, leg: { pts: [[62, 62], [74, 70]] }, leg2: { to: [94, 80] }, foot: 180, foot2: 180 },
+    scene: mat(6, 104),
+    track: (j) => j.kn,
+  };
+}
+
+function armCircles(): Template {
+  return {
+    a: standF({ armL: { to: [28, 30] }, armR: { to: [92, 30] } }),
+    b: standF({ armL: { to: [34, 12] }, armR: { to: [86, 12] } }),
+    track: hand,
+    bulge: 0.5,
+  };
+}
+
+function legSwing(): Template {
+  return {
+    a: stand({ arm: { to: [40, 40] }, leg2: { to: [34, 76] }, foot2: -70 }),
+    b: stand({ arm: { to: [40, 40] }, leg2: { to: [90, 66] }, foot2: 160 }),
+    scene: wall(34),
+    track: (j) => j.an2,
+  };
+}
+
+function inchworm(): Template {
+  return {
+    a: { hip: [54, 49], torso: 35, arm: { to: [72, 84] }, leg: { to: [52, 84] } },
+    b: { hip: [50, 64], torso: 105, arm: { to: [76, 84] }, leg: { to: [17, 77] }, toe: [14, 84] },
+    scene: mat(10, 96),
+    track: hand,
+  };
+}
+
+function cossack(): Template {
+  return {
+    a: standF({ armL: { to: [56, 40] }, armR: { to: [64, 40] }, legL: { to: [34, 84] }, legR: { to: [86, 84] } }),
+    b: { front: true, hip: [44, 68], armL: { to: [50, 52] }, armR: { to: [58, 52] }, legL: { to: [26, 84] }, legR: { to: [80, 84] } },
+    track: hip,
+  };
+}
+
+function deepSquatHold(): Template {
+  const h: V = [46, 72];
+  const s = shoulderOf(h, 160);
+  return {
+    a: { hip: h, torso: 160, arm: { pts: [rel(s, 6, 10), rel(s, 14, 6)] }, leg: { to: [62, 84] } },
+    b: { hip: [47, 73], torso: 165, arm: { pts: [rel(s, 6, 11), rel(s, 14, 6)] }, leg: { to: [62, 84] } },
+    track: hip,
+  };
+}
+
+function wallSlide(): Template {
+  return {
+    a: standF({ armL: { pts: [[42, 24], [42, 10]] }, armR: { pts: [[78, 24], [78, 10]] } }),
+    b: standF({ armL: { to: [44, 0] }, armR: { to: [76, 0] } }),
+    track: hand,
+    scale: 0.9,
+  };
+}
+
+function pullThrough(): Template {
+  return { ...rdl('cable'), scene: pulleyTower(12, 80) };
+}
+
 /** Plantillas por identificador estable. */
 export const TEMPLATES = {
   'bench-bar': () => benchPress('flat', 'bar'),
@@ -1767,6 +1948,32 @@ export const TEMPLATES = {
   'thruster-db': () => thruster('db'),
   'jumping-jack': jumpingJack,
   slam,
+  // Estiramientos y movilidad
+  'quad-stretch': quadStretch,
+  'hip-flexor-stretch': () => hipFlexorStretch(),
+  'world-stretch': () => hipFlexorStretch(true),
+  'child-pose': childPose,
+  cobra,
+  'down-dog': downDog,
+  butterfly,
+  'chest-stretch': chestStretch,
+  'cross-body': crossBody,
+  'triceps-stretch': tricepsStretch,
+  'calf-stretch': calfStretch,
+  'figure-four': figureFour,
+  'seated-twist': seatedTwist,
+  'side-bend': () => sideBend(),
+  'side-bend-db': () => sideBend(true),
+  'knee-hug': kneeHug,
+  'arm-circles': armCircles,
+  'leg-swing': legSwing,
+  inchworm,
+  cossack,
+  'deep-squat': deepSquatHold,
+  'wall-slide': wallSlide,
+  'pull-through': pullThrough,
+  'ohp-seat-bar': () => ohpSeat('bar'),
+  'decline-db': () => benchPress('decline', 'db'),
 } satisfies Record<string, () => Template>;
 
 export type TemplateKey = keyof typeof TEMPLATES;

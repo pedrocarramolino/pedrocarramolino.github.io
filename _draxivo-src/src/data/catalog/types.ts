@@ -71,6 +71,8 @@ export interface CatalogEntry {
   gym: boolean;
   /** Se puede hacer en casa con poco material. */
   home: boolean;
+  /** Unilateral: las repeticiones o el tiempo se cuentan por cada lado. */
+  perSide: boolean;
 }
 
 export interface EntryOpts {
@@ -81,6 +83,7 @@ export interface EntryOpts {
   role?: Role;
   gym?: boolean;
   home?: boolean;
+  side?: boolean;
 }
 
 const HOME_EQUIP = new Set<Equipment>(['peso_corporal', 'banda', 'mancuernas', 'kettlebell']);
@@ -120,6 +123,7 @@ export function x(
     role: o.role ?? (movement === 'compuesto' ? 'sec' : 'acc'),
     gym,
     home: o.home ?? (HOME_EQUIP.has(equipment) && !gym),
+    perSide: o.side ?? false,
   };
 }
 

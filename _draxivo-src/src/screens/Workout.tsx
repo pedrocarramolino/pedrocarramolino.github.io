@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Ellipsis, Flag, Link2, Pause, Play, Plus, RotateCcw, SkipForward, StickyNote, Timer, Trash2, TrendingUp } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Ellipsis, Flag, Link2, Pause, Play, Plus, RotateCcw, SkipForward, StickyNote, Timer, Trash2, TrendingUp } from 'lucide-react';
 import type { EffortMetric, Exercise, SetType, Workout, WorkoutExercise, WorkoutSet } from '../db/types';
 import { deleteWorkout, finishWorkout, getActiveWorkout, getWorkout, newWorkoutSet, saveWorkout, workoutExerciseFrom } from '../db/repo';
 import { useSettings, useToast } from '../app/context';
@@ -13,41 +13,12 @@ import { DateInput, ActionMenu, Button, Card, Empty, Field, IconButton, Input, L
 import { ExerciseArt } from '../ui/ExerciseArt';
 import { ReorderList } from '../ui/reorder';
 import { ExercisePicker, useExerciseMap, useStartWorkout, useWorkouts } from './shared';
-import { ExerciseGuideSheet } from './ExerciseGuide';
+import { ExerciseGuideSheet, exerciseMeta } from './ExerciseGuide';
+import { alternativesFor, catalogEntry } from '../data/catalog';
 import { uid } from '../lib/id';
+import { beep, unlockAudio } from '../app/sound';
 import { clearRestNotification, showRestNotification } from '../app/notify';
 import { ensurePushSubscription, scheduleRestPush } from '../app/push';
-
-// ---------- Sonido y vibración del descanso ----------
-let audioCtx: AudioContext | null = null;
-function unlockAudio() {
-  try {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!audioCtx && AC) audioCtx = new AC();
-    if (audioCtx?.state === 'suspended') audioCtx.resume();
-  } catch {
-    /* sin audio */
-  }
-}
-function beep() {
-  try {
-    if (!audioCtx) return;
-    const t = audioCtx.currentTime;
-    [0, 0.25].forEach((off) => {
-      const o = audioCtx!.createOscillator();
-      const g = audioCtx!.createGain();
-      o.frequency.value = 880;
-      g.gain.setValueAtTime(0.0001, t + off);
-      g.gain.exponentialRampToValueAtTime(0.25, t + off + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.18);
-      o.connect(g).connect(audioCtx!.destination);
-      o.start(t + off);
-      o.stop(t + off + 0.2);
-    });
-  } catch {
-    /* sin audio */
-  }
-}
 
 /** Serie equivalente de la sesión anterior: mismo tipo (calentamiento o trabajo) y mismo orden. */
 export function matchPrev(prev: WorkoutSet[] | undefined, sets: WorkoutSet[], i: number): WorkoutSet | undefined {
@@ -79,6 +50,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
   const [setMenu, setSetMenu] = useState<{ exId: string; setId: string } | null>(null);
   const [restEdit, setRestEdit] = useState<string | null>(null);
   const [guide, setGuide] = useState<Exercise | null>(null);
+  const [busyEx, setBusyEx] = useState<string | null>(null);
   const [reorder, setReorder] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [workoutMenu, setWorkoutMenu] = useState(false);
@@ -233,6 +205,11 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
   const updateSet = (exId: string, setId: string, patch: Partial<WorkoutSet>) =>
     updateEx(exId, (e) => ({ ...e, sets: e.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)) }));
 
+  const busyExercise = busyEx ? w.exercises.find((e) => e.id === busyEx) ?? null : null;
+  /** Cambia un ejercicio por otro conservando las series pendientes (por ejemplo, si la máquina está ocupada). */
+  const replaceWith = (exId: string, ex: Exercise) =>
+    updateEx(exId, (old) => ({ ...workoutExerciseFrom(ex), id: old.id, supersetId: old.supersetId, restSec: old.restSec, sets: old.sets.map((s) => ({ ...s, completed: false, completedAt: null })) }), { undoable: true, message: `Cambiado por ${ex.name}` });
+
   const startRest = (sec: number, label: string, base: Workout) => {
     if (sec <= 0) return base;
     return { ...base, rest: { endsAt: Date.now() + sec * 1000, durationSec: sec, pausedRemainingMs: null, label } };
@@ -364,6 +341,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
           onSelect: () => updateEx(menuExercise.id, (e) => ({ ...e, effort: (e.effort === 'none' ? 'rpe' : e.effort === 'rpe' ? 'rir' : 'none') as EffortMetric })),
         },
         { label: 'Reordenar ejercicios', icon: <ChevronDown size={20} />, onSelect: () => setReorder(true), hidden: w.exercises.length < 2 },
+        { label: 'Máquina ocupada: alternativas', icon: <ArrowLeftRight size={20} />, onSelect: () => setBusyEx(menuExercise.id) },
         { label: 'Sustituir ejercicio', icon: <RotateCcw size={20} />, onSelect: () => setPicker({ mode: 'replace', exId: menuExercise.id }) },
         { label: 'Eliminar ejercicio', icon: <Trash2 size={20} />, destructive: true, onSelect: () => removeExercise(menuExercise.id) },
       ]
@@ -412,6 +390,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
         showNotes={!!showNotes[ex.id] || !!ex.notes}
         nextSetId={pending?.ex.id === ex.id ? pending.s.id : null}
         onMenu={() => setMenuEx(ex.id)}
+        onBusy={() => setBusyEx(ex.id)}
         onGuide={() => (exMap.get(ex.exerciseId) ? setGuide(exMap.get(ex.exerciseId)!) : navigate(`/exercises/${ex.exerciseId}`))}
         onNotes={(notes) => updateEx(ex.id, (e) => ({ ...e, notes }))}
         onToggle={(s2) => toggleSet(ex, s2)}
@@ -632,8 +611,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
         onClose={() => setPicker(null)}
         onPick={(list) => {
           if (picker?.mode === 'replace') {
-            const ex = list[0];
-            updateEx(picker.exId, (old) => ({ ...workoutExerciseFrom(ex), id: old.id, supersetId: old.supersetId, restSec: old.restSec, sets: old.sets.map((s) => ({ ...s, completed: false, completedAt: null })) }), { undoable: true, message: 'Ejercicio sustituido' });
+            replaceWith(picker.exId, list[0]);
           } else {
             commit({ ...w, exercises: [...w.exercises, ...list.map((ex) => workoutExerciseFrom(ex, { sets: [newWorkoutSet(), newWorkoutSet(), newWorkoutSet()] }))] });
             if (list.length) setBlockIdx(blocks.length);
@@ -643,6 +621,20 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
 
       <ActionMenu open={!!menuExercise} onClose={() => setMenuEx(null)} title={menuExercise?.name ?? ''} actions={exMenuActions} />
       <ExerciseGuideSheet ex={guide} onClose={() => setGuide(null)} />
+      <BusySheet
+        current={busyExercise ? exMap.get(busyExercise.exerciseId) ?? null : null}
+        all={[...exMap.values()]}
+        onClose={() => setBusyEx(null)}
+        onPick={(ex) => {
+          if (busyExercise) replaceWith(busyExercise.id, ex);
+          setBusyEx(null);
+        }}
+        onSearch={() => {
+          const id = busyEx;
+          setBusyEx(null);
+          if (id) setPicker({ mode: 'replace', exId: id });
+        }}
+      />
 
       <ActionMenu
         open={!!setMenu && !!setMenuExercise}
@@ -747,6 +739,7 @@ function ExerciseCard({
   nextSetId,
   onMenu,
   onGuide,
+  onBusy,
   onNotes,
   onToggle,
   onChange,
@@ -764,6 +757,7 @@ function ExerciseCard({
   nextSetId: string | null;
   onMenu: () => void;
   onGuide: () => void;
+  onBusy: () => void;
   onNotes: (n: string) => void;
   onToggle: (s: WorkoutSet) => void;
   onChange: (setId: string, p: Partial<WorkoutSet>) => void;
@@ -775,6 +769,7 @@ function ExerciseCard({
 }) {
   const tw = usesWeight(ex.tracking);
   const tr = usesReps(ex.tracking);
+  const side = !!catalogEntry(ex.exerciseId)?.perSide;
   const td = usesDuration(ex.tracking);
   const tdist = usesDistance(ex.tracking);
   const effort = ex.effort !== 'none';
@@ -792,6 +787,7 @@ function ExerciseCard({
         <button className="wex-name" onClick={onGuide} aria-label={`${ex.name}: ver cómo se hace`}>
           <h3>{ex.name}</h3>
           <p>
+            {ex.block === 'warmup' ? 'Calentamiento · ' : ex.block === 'cooldown' ? 'Estiramientos · ' : ''}
             {MUSCLES[ex.primaryMuscle]}
             {info ? ` · ${EQUIPMENT[info.equipment]}` : ''}
             {ex.supersetId && ` · Superserie${supersetWithNext ? ' ↓' : ''}`}
@@ -801,6 +797,11 @@ function ExerciseCard({
           <Ellipsis size={22} />
         </IconButton>
       </div>
+      {info && ['maquina', 'polea', 'barra'].includes(info.equipment) && ex.sets.some((s) => !s.completed) && (
+        <button type="button" className="wex-busy" onClick={onBusy}>
+          <ArrowLeftRight size={14} /> ¿Ocupado? Ver alternativas
+        </button>
+      )}
       {bestPrev && (
         <button
           type="button"
@@ -835,8 +836,8 @@ function ExerciseCard({
           <span>Serie</span>
           {tw && <span>{ex.tracking === 'weight_reps' ? wUnit() : `${weightColumnLabel(ex.tracking)} ${wUnit()}`}</span>}
           {tdist && <span>Metros</span>}
-          {tr && <span>Reps</span>}
-          {td && <span>Min:s</span>}
+          {tr && <span>{side ? 'Reps/lado' : 'Reps'}</span>}
+          {td && <span>{side ? 'Min:s/lado' : 'Min:s'}</span>}
           {effort && <span>{ex.effort.toUpperCase()}</span>}
           <span>
             <Clock3 size={14} aria-label="Completada" />
@@ -1123,6 +1124,35 @@ function MetaSheet({ open, onClose, w, editing, onSave }: { open: boolean; onClo
             <NumberInput value={minutes} onChange={setMinutes} decimals={false} max={1440} />
           </Field>
         </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** «Máquina ocupada»: ejercicios equivalentes para cambiar con un toque. */
+function BusySheet({ current, all, onClose, onPick, onSearch }: { current: Exercise | null; all: Exercise[]; onClose: () => void; onPick: (ex: Exercise) => void; onSearch: () => void }) {
+  const list = useMemo(() => (current ? alternativesFor(current, all, 8) : []), [current, all]);
+  return (
+    <Sheet open={!!current} onClose={onClose} title="Máquina ocupada" size="lg">
+      {current && (
+        <>
+          <p className="muted">Alternativas a <strong>{current.name}</strong> que trabajan lo mismo. Las series pendientes se conservan.</p>
+          <div className="list mt">
+            {list.map((e) => (
+              <button key={e.id} type="button" className="row row-button" onClick={() => onPick(e)} aria-label={`Cambiar por ${e.name}`}>
+                <ExerciseArt exercise={e} size={56} />
+                <span className="row-main">
+                  <span className="row-title">{e.name}</span>
+                  <span className="row-subtitle">{exerciseMeta(e)}</span>
+                </span>
+              </button>
+            ))}
+            {!list.length && <div className="row muted">No hay alternativas para este ejercicio.</div>}
+          </div>
+          <Button variant="plain" className="mt" onClick={onSearch}>
+            Buscar otro ejercicio
+          </Button>
+        </>
       )}
     </Sheet>
   );

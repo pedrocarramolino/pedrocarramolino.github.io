@@ -386,6 +386,7 @@ export async function startWorkout(opts: { routineId?: string | null; planEntryI
           notes: re.notes,
           supersetId: ss,
           effort: re.effort,
+          ...(re.block && re.block !== 'main' ? { block: re.block } : {}),
           sets: re.sets.map((ps) =>
             newWorkoutSet({
               type: ps.type,

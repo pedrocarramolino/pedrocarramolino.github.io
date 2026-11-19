@@ -1,3 +1,4 @@
+import { MuscleMap, loadFromWorkouts } from '../ui/MuscleMap';
 import { Trophy } from 'lucide-react';
 import type { Workout, WorkoutExercise, WorkoutSet } from '../db/types';
 import { useQuery } from '../app/hooks';
@@ -8,7 +9,7 @@ import { fmtDateLong, fmtDuration, fmtSeconds, fmtMinutes } from '../lib/dates';
 import { SET_TYPES, supportsLoadMetrics, usesDistance, usesDuration, usesWeight } from '../lib/labels';
 import { fmtDistance, fmtVolume, fmtWeight, fmtWeightNum, num, wUnit } from '../lib/units';
 import { Button, List, Loading, Page, Row, Section, Stat } from '../ui/kit';
-import { useWorkouts } from './shared';
+import { useWorkouts, useExerciseMap } from './shared';
 
 export function fmtSet(s: WorkoutSet, ex: Pick<WorkoutExercise, 'tracking'>): string {
   const parts: string[] = [];
@@ -83,6 +84,7 @@ function Delta({ v, fmt }: { v: number; fmt: (n: number) => string }) {
 export function WorkoutSummary({ id }: { id: string }) {
   const w = useQuery(() => getWorkout(id), ['workouts'], [id]);
   const history = useWorkouts();
+  const exMap = useExerciseMap();
   if (!w || !history) return <Loading />;
   const st = workoutStats(w);
   const prs = prsInWorkout(w, history);
@@ -100,6 +102,12 @@ export function WorkoutSummary({ id }: { id: string }) {
           <Stat label="Récords" value={prs.length} />
         </div>
       </div>
+
+      <Section title="Músculos trabajados">
+        <div className="panel">
+          <MuscleMap load={loadFromWorkouts([w], exMap)} />
+        </div>
+      </Section>
 
       {prs.length > 0 && (
         <Section title="Récords personales">

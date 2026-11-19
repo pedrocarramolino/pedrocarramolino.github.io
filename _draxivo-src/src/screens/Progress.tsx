@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MuscleMap, loadFromWorkouts } from '../ui/MuscleMap';
 import { ArrowDown, ArrowUp, Camera, ChartColumn, ChevronRight, ClipboardCheck, Dumbbell, History as HistoryIcon, Layers, Plus, Ruler, Trophy } from 'lucide-react';
 import type { MuscleGroup } from '../db/types';
 import { useQuery } from '../app/hooks';
@@ -233,6 +234,11 @@ export function Progress() {
                 label="Volumen"
               />
               <p className="tiny muted mt">El volumen suma carga × repeticiones; no equivale al peso máximo levantado. El cardio y los ejercicios sólo de repeticiones no suman volumen.</p>
+            </div>
+          </Section>
+          <Section title="Mapa muscular" footer={span > 8 ? 'El color indica las series semanales de media en el periodo (los músculos secundarios cuentan la mitad).' : 'Series del periodo (los músculos secundarios cuentan la mitad).'}>
+            <div className="panel">
+              <MuscleMap load={loadFromWorkouts(workouts.filter((w) => w.status === 'completed' && w.date >= from && w.date <= to), exMap)} scale={Math.max(1, span / 7)} />
             </div>
           </Section>
           <Section title="Series por grupo muscular">

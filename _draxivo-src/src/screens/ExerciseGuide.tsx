@@ -121,6 +121,7 @@ export function GuideTags({ ex }: { ex: Exercise }) {
       ))}
       <span className="tag">{EQUIPMENT[ex.equipment]}</span>
       {c && <span className="tag">{LEVELS[c.level]}</span>}
+      {c?.perSide && <span className="tag">Por lado</span>}
       {c?.home && (
         <span className="tag">
           <House size={12} aria-hidden /> En casa

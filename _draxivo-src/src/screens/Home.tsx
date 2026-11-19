@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, CalendarDays, ChevronRight, ClipboardCheck, Dumbbell, History as HistoryIcon, Play, Plus, Scale as ScaleIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, CalendarDays, ChevronRight, ClipboardCheck, Dumbbell, History as HistoryIcon, Play, Plus, Scale as ScaleIcon, X } from 'lucide-react';
 import { useSettings } from '../app/context';
 import { useQuery } from '../app/hooks';
 import { navigate } from '../app/router';
@@ -24,6 +24,7 @@ export function Home() {
   const reviews = useQuery(listReviews, ['reviews']);
   const goals = useQuery(listWeekGoals, ['weekgoals']);
   const snooze = useQuery(() => getMeta<string>('reviewSnoozedUntil'), ['meta']);
+  const newsSeen = useQuery(async () => (await getMeta<boolean>('news20Seen')) ?? false, ['meta']);
   const start = useStartWorkout();
   const [weightOpen, setWeightOpen] = useState(false);
 
@@ -66,6 +67,25 @@ export function Home() {
       }
     >
       <div className="stack">
+        {newsSeen === false && workouts.length + routines.length > 0 && (
+          <div className="news-card">
+            <div className="split">
+              <span className="card-kicker">Novedades de DRAXIVO 2.0</span>
+              <IconButton label="Cerrar novedades" onClick={() => setMeta('news20Seen', true)}>
+                <X size={18} />
+              </IconButton>
+            </div>
+            <ul>
+              <li>Planes de entrenamiento para gimnasio y casa, también de enfoque y en circuito guiado.</li>
+              <li>Más de 300 ejercicios, con estiramientos, movilidad y repeticiones por lado.</li>
+              <li>Mapa muscular, alternativas si la máquina está ocupada y rutinas para compartir.</li>
+              <li>Sesiones de movilidad guiadas para los días de descanso.</li>
+            </ul>
+            <Button size="sm" variant="tinted" onClick={() => { setMeta('news20Seen', true); navigate('/train?tab=plan'); }}>
+              Ver planes
+            </Button>
+          </div>
+        )}
         {ws2.latest ? (
           <Card onClick={() => navigate('/body/weight')} ariaLabel="Ver peso corporal">
             <div className="split">
