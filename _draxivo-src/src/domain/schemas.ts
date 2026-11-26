@@ -7,7 +7,7 @@ const ts = z.number().finite();
 const nnum = z.number().finite().nullable();
 const muscle = z.enum(['pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'antebrazos', 'cuadriceps', 'isquios', 'gluteos', 'gemelos', 'abdominales', 'cuerpo_completo', 'cardio', 'movilidad']);
 const equipment = z.enum(['barra', 'mancuernas', 'maquina', 'polea', 'peso_corporal', 'banda', 'kettlebell', 'otros']);
-const tracking = z.enum(['weight_reps', 'weighted_bodyweight', 'assisted_bodyweight', 'bodyweight_reps', 'duration', 'distance_duration']);
+const tracking = z.enum(['weight_reps', 'weighted_bodyweight', 'assisted_bodyweight', 'bodyweight_reps', 'duration', 'distance_duration', 'intervals']);
 const setType = z.enum(['normal', 'warmup', 'drop', 'failure']);
 const effort = z.enum(['none', 'rpe', 'rir']);
 
@@ -27,7 +27,8 @@ export const exerciseSchema = z.object({
   updatedAt: ts,
 });
 
-const plannedSet = z.object({ id, type: setType, repsMin: nnum, repsMax: nnum, weight: nnum, rpe: nnum, rir: nnum, durationSec: nnum, distanceM: nnum });
+const intervalFields = { fromMin: nnum.optional(), toMin: nnum.optional(), incline: nnum.optional(), speedKmh: nnum.optional() };
+const plannedSet = z.object({ id, type: setType, repsMin: nnum, repsMax: nnum, weight: nnum, rpe: nnum, rir: nnum, durationSec: nnum, distanceM: nnum, ...intervalFields });
 
 export const routineSchema = z.object({
   id,
@@ -67,6 +68,7 @@ const workoutSet = z.object({
   completed: z.boolean(),
   completedAt: nnum,
   target: z.object({ repsMin: nnum, repsMax: nnum, weight: nnum }).nullable().optional(),
+  ...intervalFields,
 });
 
 export const workoutSchema = z.object({

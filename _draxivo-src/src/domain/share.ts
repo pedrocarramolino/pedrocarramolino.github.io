@@ -5,7 +5,7 @@ import { emptyRoutine, newPlannedSet } from '../db/repo';
 import { uid } from '../lib/id';
 import { EQUIPMENT, MOVEMENTS, MUSCLES, SET_TYPES, TRACKING } from '../lib/labels';
 
-type SetData = [type: SetType, repsMin: number | null, repsMax: number | null, weight: number | null, durationSec: number | null, distanceM: number | null];
+type SetData = [type: SetType, repsMin: number | null, repsMax: number | null, weight: number | null, durationSec: number | null, distanceM: number | null, fromMin?: number | null, toMin?: number | null, incline?: number | null, speedKmh?: number | null];
 interface CustomDef {
   n: string;
   m: MuscleGroup;
@@ -51,7 +51,7 @@ export function encodeRoutine(r: Routine, exMap: Map<string, Exercise>): string 
     c: r.circuit ?? null,
     e: r.exercises.map((e) => {
       const ex = exMap.get(e.exerciseId);
-      const out: ExData = { i: e.exerciseId.replace(/^ex-/, ''), r: e.restSec, s: e.sets.map((s) => [s.type, s.repsMin, s.repsMax, s.weight, s.durationSec, s.distanceM]) };
+      const out: ExData = { i: e.exerciseId.replace(/^ex-/, ''), r: e.restSec, s: e.sets.map((s): SetData => (s.fromMin != null || s.toMin != null || s.incline != null || s.speedKmh != null ? [s.type, s.repsMin, s.repsMax, s.weight, s.durationSec, s.distanceM, s.fromMin ?? null, s.toMin ?? null, s.incline ?? null, s.speedKmh ?? null] : [s.type, s.repsMin, s.repsMax, s.weight, s.durationSec, s.distanceM])) };
       if (e.block && e.block !== 'main') out.b = e.block;
       if (e.supersetId) out.ss = e.supersetId.slice(0, 8);
       if (ex?.custom) out.x = { n: ex.name.slice(0, 80), m: ex.primaryMuscle, q: ex.equipment, v: ex.movement, t: ex.tracking };
@@ -88,7 +88,7 @@ export function decodeRoutine(code: string): SharedRoutine {
       r: num(x.r, 3600),
       b: oneOf(x.b, { warmup: 1, main: 1, cooldown: 1 }) ?? undefined,
       ss: typeof x.ss === 'string' ? x.ss.slice(0, 8) : null,
-      s: x.s.map((s) => [oneOf(s?.[0], SET_TYPES) ?? 'normal', num(s?.[1], 1000), num(s?.[2], 1000), num(s?.[3], 2000), num(s?.[4], 86400), num(s?.[5], 1000000)] as SetData),
+      s: x.s.map((s) => [oneOf(s?.[0], SET_TYPES) ?? 'normal', num(s?.[1], 1000), num(s?.[2], 1000), num(s?.[3], 2000), num(s?.[4], 86400), num(s?.[5], 1000000), num(s?.[6], 600), num(s?.[7], 600), num(s?.[8], 40), num(s?.[9], 30)] as SetData),
       x: custom
         ? { n: custom.n.slice(0, 80).trim() || 'Ejercicio compartido', m: oneOf(custom.m, MUSCLES) ?? 'cuerpo_completo', q: oneOf(custom.q, EQUIPMENT) ?? 'otros', v: oneOf(custom.v, MOVEMENTS) ?? 'compuesto', t: oneOf(custom.t, TRACKING) ?? 'weight_reps' }
         : undefined,
@@ -131,7 +131,9 @@ export async function routineFromShared(s: SharedRoutine, exercises: Exercise[],
       supersetId: ss,
       effort: 'none' as const,
       block: x.b ?? 'main',
-      sets: x.s.map(([type, repsMin, repsMax, weight, durationSec, distanceM]): PlannedSet => newPlannedSet({ type, repsMin, repsMax, weight, durationSec, distanceM })),
+      sets: x.s.map(([type, repsMin, repsMax, weight, durationSec, distanceM, fromMin, toMin, incline, speedKmh]): PlannedSet =>
+        newPlannedSet({ type, repsMin, repsMax, weight, durationSec, distanceM, ...(fromMin != null || toMin != null || incline != null || speedKmh != null ? { fromMin, toMin, incline, speedKmh } : {}) }),
+      ),
     });
   }
   return { routine: emptyRoutine({ name: s.n, description: s.d, exercises: items, circuit: s.c ?? null }), missing };

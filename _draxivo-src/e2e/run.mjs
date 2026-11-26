@@ -731,6 +731,43 @@ await step('Compartir una rutina y añadirla con un toque', async () => {
   await shot('32-mapa-muscular');
 });
 
+await step('Caminar en cinta: intervalos de minutos con inclinación y km/h, sin cronómetro ni descanso', async () => {
+  await go('/routines/new');
+  await page.getByPlaceholder('Ej.: Torso A').fill('Cinta inclinada');
+  await page.getByRole('button', { name: 'Añadir ejercicios' }).click();
+  await page.getByRole('searchbox', { name: 'Buscar ejercicio' }).fill('caminar en cinta');
+  await page.getByRole('button', { name: /^Caminar en cinta/ }).click();
+  await page.getByRole('button', { name: 'Añadir 1' }).click();
+  await page.locator('.planned-head.cols-int').waitFor();
+  assert((await page.locator('.planned-head.cols-int', { hasText: 'Reps' }).count()) === 0, 'siguen apareciendo repeticiones');
+  assert((await page.getByText('Descanso', { exact: true }).count()) === 0, 'hay campo de descanso');
+  await page.getByLabel('Inclinación intervalo 2').fill('12');
+  await page.getByLabel('Velocidad intervalo 2').fill('5,2');
+  await page.getByRole('button', { name: 'Intervalo', exact: true }).click();
+  assert((await page.getByLabel('Minuto inicial intervalo 4').inputValue()) === '25', 'el nuevo intervalo no continúa');
+  assert((await page.getByLabel('Minuto final intervalo 4').inputValue()) === '30', 'el nuevo intervalo no mantiene la duración');
+  await page.getByRole('button', { name: 'Guardar rutina' }).click();
+  await page.getByText('Min 5–20 · 12 % · 5,2 km/h').waitFor();
+  await page.getByText('Sin descanso').first().waitFor();
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click();
+  const card = page.locator('section[aria-label="Caminar en cinta"]');
+  await card.waitFor();
+  assert((await card.getByLabel('Minuto final intervalo 2').inputValue()) === '20', 'intervalo no relleno');
+  assert((await card.getByLabel('Inclinación intervalo 2').inputValue()) === '12', 'inclinación no rellena');
+  assert((await card.getByRole('button', { name: /^Descanso/ }).count()) === 0, 'hay botón de descanso');
+  await card.getByRole('button', { name: 'Completar intervalo 1' }).click();
+  await page.waitForTimeout(700);
+  assert((await page.getByRole('timer').count()) === 0, 'apareció un cronómetro de descanso');
+  await shot('40-cinta-intervalos');
+  for (const i of [2, 3, 4]) await card.getByRole('button', { name: `Completar intervalo ${i}` }).click();
+  assert((await page.getByRole('timer').count()) === 0, 'apareció un cronómetro de descanso');
+  await page.getByRole('button', { name: 'Terminar entrenamiento' }).click();
+  await page.getByRole('button', { name: 'Terminar y guardar' }).click();
+  await page.getByRole('heading', { name: '¡Entrenamiento guardado!' }).waitFor();
+  await page.getByText('Min 5–20 · 12 % · 5,2 km/h').first().waitFor();
+  await page.getByRole('button', { name: 'Hecho' }).click();
+});
+
 const SCREENS = ['/', '/train', '/train?tab=library', '/train?tab=plan', '/programs/torso-pierna', '/routines', '/progress', '/profile', '/history', '/body/weight', '/reviews', '/plan', '/exercises', `/reviews/${reviewId}`];
 for (const width of [320, 375, 390, 430]) {
   await step(`Sin desplazamiento horizontal a ${width}px`, async () => {

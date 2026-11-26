@@ -172,6 +172,11 @@ export const FULL_BODY: CatalogEntry[] = [
 export const CARDIO: CatalogEntry[] = [
   x('correr', 'Correr', 'cardio', '', 'otros', 'cardio', DD, 'principiante', 'cardio', 'run', ['Empieza a ritmo suave unos minutos.', 'Mantén un paso cómodo y respira con ritmo.', 'Registra distancia y tiempo.'], { aka: ['running', 'trotar'], home: true }),
   x('cinta', 'Cinta de correr', 'cardio', '', 'maquina', 'cardio', DD, 'principiante', 'cardio', 'treadmill', ['Sube a la cinta parada y ponte la pinza de seguridad.', 'Aumenta la velocidad poco a poco.', 'Registra distancia y tiempo.'], { aka: ['treadmill'] }),
+  x('caminar-cinta', 'Caminar en cinta', 'cardio', 'gluteos gemelos isquios', 'maquina', 'cardio', 'intervals', 'principiante', 'cardio', 'treadmill-walk', [
+    'Sube a la cinta parada y ponte la pinza de seguridad.',
+    'Ajusta la inclinación (%) y la velocidad (km/h) de cada intervalo de minutos.',
+    'Camina erguido, sin agarrarte a las barras, y marca cada intervalo como hecho al terminarlo.',
+  ], { aka: ['treadmill walk', 'incline walk', 'caminar inclinado', 'cinta inclinada', '12-3-30'], tips: ['Sube la inclinación poco a poco: es más seguro que caminar muy rápido.', 'Si necesitas agarrarte para mantener el ritmo, baja la velocidad o la inclinación.'], mistakes: ['Ir colgado de las barras: reduce el trabajo y carga los hombros.'] }),
   x('bicicleta', 'Bicicleta estática', 'cardio', '', 'maquina', 'cardio', DD, 'principiante', 'cardio', 'bike', ['Ajusta el sillín a la altura de la cadera.', 'Pedalea a ritmo constante.', 'Registra distancia y tiempo.'], { aka: ['bike', 'spinning'] }),
   x('remo-ergometro', 'Remoergómetro', 'cardio', 'espalda', 'maquina', 'cardio', DD, 'principiante', 'cardio', 'rower', ['Empuja primero con las piernas.', 'Después inclina el tronco y tira con los brazos.', 'Vuelve en orden inverso: brazos, tronco y piernas.'], { aka: ['rowing machine', 'remo'] }),
   x('eliptica', 'Elíptica', 'cardio', '', 'maquina', 'cardio', DD, 'principiante', 'cardio', 'elliptical', ['Sube a la máquina y agarra las asas.', 'Pedalea manteniendo la espalda erguida.', 'Registra distancia y tiempo.']),

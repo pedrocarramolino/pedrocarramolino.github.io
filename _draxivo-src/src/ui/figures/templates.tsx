@@ -1164,6 +1164,24 @@ function getup(): Template {
 }
 
 // ---------- Cardio ----------
+/** Caminar en cinta con inclinación: cinta inclinada y paso largo con los brazos sueltos. */
+function treadmillWalk(): Template {
+  const p1: SidePose = { hip: [58, 44], torso: 176, arm: { to: [66, 46] }, arm2: { to: [50, 46] }, leg: { to: [68, 77] }, leg2: { to: [48, 81] } };
+  const p2: SidePose = { hip: [60, 44], torso: 176, arm: { to: [52, 46] }, arm2: { to: [66, 46] }, leg: { to: [50, 81] }, leg2: { to: [70, 77] } };
+  return {
+    a: p1,
+    b: p2,
+    scene: (
+      <>
+        {line([16, 84], [104, 75], 'a-dark-stroke', 6)}
+        {line([98, 76], [102, 30], 'a-frame-line', 3.5)}
+        <rect x="94" y="24" width="20" height="8" rx="2" className="a-pad" />
+      </>
+    ),
+    track: hip,
+  };
+}
+
 function run(kind: 'run' | 'walk' | 'treadmill' | 'elliptical'): Template {
   const walk = kind === 'walk';
   const p1: SidePose = walk
@@ -1894,6 +1912,7 @@ export const TEMPLATES = {
   'thoracic-rotation': () => quadruped(0, 0, true),
   'ankle-wall': ankleWall,
   'band-press': bandPress,
+  'treadmill-walk': treadmillWalk,
   // Kettlebell, bandas y variantes
   'bench-kb': () => benchPress('flat', 'kb'),
   'pushup-incline': () => pushupVar('incline'),

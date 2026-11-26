@@ -5,7 +5,7 @@ import { useQuery } from '../app/hooks';
 import { goBack, navigate, useRoute } from '../app/router';
 import { useSettings, useToast } from '../app/context';
 import { emptyRoutine, estimateRoutineMinutes, getRoutine, listFolders, newPlannedSet, newRoutineExercise, saveRoutine } from '../db/repo';
-import { CATEGORIES, GOALS, SET_TYPES, usesDistance, usesReps, usesWeight } from '../lib/labels';
+import { CATEGORIES, GOALS, SET_TYPES, intervalSeconds, usesDistance, usesIntervals, usesReps, usesWeight } from '../lib/labels';
 import { fmtMinutes, fmtSeconds } from '../lib/dates';
 import { fromDisplayWeight, toDisplayWeight, wUnit } from '../lib/units';
 import { ActionMenu, Button, Empty, Field, IconButton, Input, Loading, NumberInput, Page, Section, Select, Sheet, Stepper, TextArea, Toggle, cx, useConfirm } from '../ui/kit';
@@ -229,6 +229,10 @@ export function RoutineEditor({ id }: { id: string | null }) {
                   </IconButton>
                 </div>
                 <div style={{ padding: '0 12px 12px' }}>
+                  {usesIntervals(tracking) ? (
+                    <IntervalPlanRows sets={e.sets} onSet={(id, p) => setPS(e.id, id, p)} onRemove={(id) => setEx(e.id, (x) => ({ ...x, sets: x.sets.filter((y) => y.id !== id) }))} />
+                  ) : (
+                  <>
                   <div className="planned-head">
                     <span>#</span>
                     {usesReps(tracking) ? (
@@ -281,6 +285,9 @@ export function RoutineEditor({ id }: { id: string | null }) {
                       </div>
                     </div>
                   )}
+                  </>
+                  )}
+                  {!usesIntervals(tracking) && (
                   <div className="form-grid mt">
                     <Field label="Descanso">
                       <Select value={e.restSec == null ? '' : String(e.restSec)} onChange={(v) => setEx(e.id, (x) => ({ ...x, restSec: v === '' ? null : Number(v) }))}>
@@ -300,8 +307,15 @@ export function RoutineEditor({ id }: { id: string | null }) {
                       </Select>
                     </Field>
                   </div>
+                  )}
                   <Input value={e.notes} onChange={(ev) => setEx(e.id, (x) => ({ ...x, notes: ev.target.value }))} placeholder="Notas del ejercicio" aria-label="Notas del ejercicio" />
                   <div className="btn-row mt">
+                    {usesIntervals(tracking) ? (
+                      <Button size="sm" variant="tinted" icon={<Plus size={16} />} onClick={() => setEx(e.id, (x) => ({ ...x, sets: [...x.sets, nextInterval(x.sets[x.sets.length - 1])] }))}>
+                        Intervalo
+                      </Button>
+                    ) : (
+                      <>
                     <Button
                       size="sm"
                       variant="tinted"
@@ -313,6 +327,8 @@ export function RoutineEditor({ id }: { id: string | null }) {
                     <Button size="sm" onClick={() => setEx(e.id, (x) => ({ ...x, sets: [newPlannedSet({ type: 'warmup', repsMin: 10, repsMax: 10 }), ...x.sets] }))}>
                       + Calentamiento
                     </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -400,5 +416,46 @@ function SetTypeButton({ type, index, onChange }: { type: SetType; index: number
     >
       {type === 'normal' ? index + 1 : SET_TYPES[type].short}
     </button>
+  );
+}
+
+/** Siguiente intervalo: empieza donde acaba el anterior, con la misma duración, inclinación y velocidad. */
+function nextInterval(last: PlannedSet | undefined): PlannedSet {
+  const from = last?.toMin ?? 0;
+  const len = last?.fromMin != null && last.toMin != null && last.toMin > last.fromMin ? last.toMin - last.fromMin : 5;
+  const i = { fromMin: from, toMin: from + len, incline: last?.incline ?? null, speedKmh: last?.speedKmh ?? null };
+  return newPlannedSet({ repsMin: null, repsMax: null, ...i, durationSec: intervalSeconds(i) });
+}
+
+function IntervalPlanRows({ sets, onSet, onRemove }: { sets: PlannedSet[]; onSet: (id: string, p: Partial<PlannedSet>) => void; onRemove: (id: string) => void }) {
+  return (
+    <>
+      <div className="planned-head cols-int">
+        <span>#</span>
+        <span>Minutos</span>
+        <span>Incl. %</span>
+        <span>km/h</span>
+        <span />
+      </div>
+      {sets.map((s, i) => {
+        const range = (p: Partial<PlannedSet>) => onSet(s.id, { ...p, durationSec: intervalSeconds({ ...s, ...p }) });
+        return (
+          <div key={s.id} className="planned-set cols-int">
+            <span className="set-num t-normal">{i + 1}</span>
+            <span className="min-range">
+              <NumberInput value={s.fromMin ?? null} onChange={(v) => range({ fromMin: v })} ariaLabel={`Minuto inicial intervalo ${i + 1}`} max={600} />
+              <span aria-hidden>–</span>
+              <NumberInput value={s.toMin ?? null} onChange={(v) => range({ toMin: v })} ariaLabel={`Minuto final intervalo ${i + 1}`} max={600} />
+            </span>
+            <NumberInput value={s.incline ?? null} onChange={(v) => onSet(s.id, { incline: v })} ariaLabel={`Inclinación intervalo ${i + 1}`} placeholder="0" max={40} />
+            <NumberInput value={s.speedKmh ?? null} onChange={(v) => onSet(s.id, { speedKmh: v })} ariaLabel={`Velocidad intervalo ${i + 1}`} placeholder="5" max={30} />
+            <IconButton label={`Eliminar intervalo ${i + 1}`} onClick={() => onRemove(s.id)}>
+              <Trash2 size={16} />
+            </IconButton>
+          </div>
+        );
+      })}
+      <p className="small muted mt">Sin cronómetro ni descanso: en el entrenamiento sólo marcas cada intervalo como hecho.</p>
+    </>
   );
 }

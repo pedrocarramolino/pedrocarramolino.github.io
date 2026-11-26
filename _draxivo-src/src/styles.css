@@ -3450,3 +3450,21 @@ input.chip {
   display: grid;
   gap: 4px;
 }
+
+/* Cinta por intervalos: minutos de–a, inclinación y km/h */
+.set-head.cols-int,
+.set-row.cols-int {
+  grid-template-columns: 32px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) 48px;
+  gap: 6px;
+}
+.min-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 3px;
+  color: var(--text-2);
+}
+.planned-set.cols-int,
+.planned-head.cols-int {
+  grid-template-columns: 36px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
+}

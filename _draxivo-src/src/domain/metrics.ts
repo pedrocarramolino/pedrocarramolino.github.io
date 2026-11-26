@@ -106,6 +106,11 @@ export function exerciseBest(e: Pick<WorkoutExercise, 'sets' | 'tracking'>): Exe
       b.bestSet = s;
     }
   }
+  // Cinta por intervalos: la duración es la suma de los intervalos hechos.
+  if (e.tracking === 'intervals') {
+    const total = e.sets.filter(isWorkingSet).reduce((a, s) => a + (s.durationSec ?? 0), 0);
+    b.maxDuration = total || null;
+  }
   b.volume = Math.round(b.volume * 10) / 10;
   return b;
 }
@@ -132,6 +137,8 @@ function prKindsFor(t: TrackingType): PRKind[] {
       return ['maxDuration'];
     case 'distance_duration':
       return ['maxDistance', 'maxDuration'];
+    case 'intervals':
+      return ['maxDuration'];
   }
 }
 

@@ -7,7 +7,7 @@ import { useTick } from '../app/hooks';
 import { goBack, navigate } from '../app/router';
 import { lastPerformance, workoutDurationMs, workoutStats } from '../domain/metrics';
 import { dateKey, fmtDuration, fmtSeconds, localToMs, timeKey, today } from '../lib/dates';
-import { EQUIPMENT, MUSCLES, SET_TYPES, usesDistance, usesDuration, usesReps, usesWeight, weightColumnLabel } from '../lib/labels';
+import { EQUIPMENT, MUSCLES, SET_TYPES, fmtInterval, intervalSeconds, usesDistance, usesDuration, usesIntervals, usesReps, usesWeight, weightColumnLabel } from '../lib/labels';
 import { fmtVolume, fmtWeightNum, fromDisplayWeight, toDisplayWeight, wUnit } from '../lib/units';
 import { DateInput, ActionMenu, Button, Card, Empty, Field, IconButton, Input, Loading, NumberInput, Progress, Sheet, TextArea, cx, useConfirm, type MenuAction } from '../ui/kit';
 import { ExerciseArt } from '../ui/ExerciseArt';
@@ -225,13 +225,15 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
       if (usesWeight(ex.tracking) && s.weight == null) patch.weight = s.target?.weight ?? prev?.weight ?? null;
       if (usesReps(ex.tracking) && s.reps == null) patch.reps = s.target?.repsMax ?? s.target?.repsMin ?? prev?.reps ?? null;
       if (usesDuration(ex.tracking) && s.durationSec == null) patch.durationSec = prev?.durationSec ?? null;
+      if (usesIntervals(ex.tracking)) patch.durationSec = intervalSeconds(s) ?? s.durationSec;
       if (usesReps(ex.tracking) && patch.reps == null && s.reps == null) {
         toast('Introduce las repeticiones antes de completar la serie.', { tone: 'error' });
         return;
       }
     }
     let next: Workout = { ...w, exercises: w.exercises.map((e) => (e.id === ex.id ? { ...e, sets: e.sets.map((x) => (x.id === s.id ? { ...x, ...patch } : x)) } : e)) };
-    if (completed && !editing && settings.autoStartRest) {
+    // La cinta por intervalos no tiene descanso: se marca como hecho y se sigue.
+    if (completed && !editing && settings.autoStartRest && !usesIntervals(ex.tracking)) {
       const group = ex.supersetId ? w.exercises.filter((e) => e.supersetId === ex.supersetId) : [ex];
       const lastInGroup = group[group.length - 1].id === ex.id;
       if (lastInGroup) next = startRest(ex.restSec ?? settings.defaultRestSec, ex.name, next);
@@ -241,6 +243,13 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
 
   const addSet = (ex: WorkoutExercise) => {
     const last = ex.sets[ex.sets.length - 1];
+    if (usesIntervals(ex.tracking)) {
+      const from = last?.toMin ?? 0;
+      const len = last?.fromMin != null && last.toMin != null && last.toMin > last.fromMin ? last.toMin - last.fromMin : 5;
+      const next = { fromMin: from, toMin: from + len, incline: last?.incline ?? null, speedKmh: last?.speedKmh ?? null };
+      updateEx(ex.id, (e) => ({ ...e, sets: [...e.sets, newWorkoutSet({ ...next, durationSec: intervalSeconds(next) })] }));
+      return;
+    }
     updateEx(ex.id, (e) => ({
       ...e,
       sets: [
@@ -328,7 +337,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
   const exMenuActions: MenuAction[] = menuExercise
     ? [
         { label: showNotes[menuExercise.id] ? 'Ocultar nota' : 'Añadir nota', icon: <StickyNote size={20} />, onSelect: () => setShowNotes((s) => ({ ...s, [menuExercise.id]: !s[menuExercise.id] })) },
-        { label: 'Tiempo de descanso', icon: <Timer size={20} />, onSelect: () => setRestEdit(menuExercise.id) },
+        { label: 'Tiempo de descanso', icon: <Timer size={20} />, onSelect: () => setRestEdit(menuExercise.id), hidden: usesIntervals(menuExercise.tracking) },
         {
           label: menuExercise.supersetId && w.exercises[menuIndex + 1]?.supersetId === menuExercise.supersetId ? 'Separar del siguiente (superserie)' : 'Superserie con el siguiente',
           icon: <Link2 size={20} />,
@@ -613,7 +622,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
           if (picker?.mode === 'replace') {
             replaceWith(picker.exId, list[0]);
           } else {
-            commit({ ...w, exercises: [...w.exercises, ...list.map((ex) => workoutExerciseFrom(ex, { sets: [newWorkoutSet(), newWorkoutSet(), newWorkoutSet()] }))] });
+            commit({ ...w, exercises: [...w.exercises, ...list.map((ex) => workoutExerciseFrom(ex, ex.tracking === 'intervals' ? {} : { sets: [newWorkoutSet(), newWorkoutSet(), newWorkoutSet()] }))] });
             if (list.length) setBlockIdx(blocks.length);
           }
         }}
@@ -725,6 +734,7 @@ export function WorkoutScreen({ editId }: { editId?: string }) {
 
 function fmtPrev(s: WorkoutSet | undefined, ex: WorkoutExercise): string {
   if (!s || !s.completed) return '—';
+  if (usesIntervals(ex.tracking)) return fmtInterval(s);
   if (usesDuration(ex.tracking)) return `${s.distanceM ? `${s.distanceM} m · ` : ''}${fmtSeconds(s.durationSec ?? 0)}`;
   if (usesWeight(ex.tracking)) return `${s.weight != null ? fmtWeightNum(s.weight) : '0'}×${s.reps ?? 0}`;
   return `${s.reps ?? 0} reps`;
@@ -769,6 +779,7 @@ function ExerciseCard({
 }) {
   const tw = usesWeight(ex.tracking);
   const tr = usesReps(ex.tracking);
+  const ti = usesIntervals(ex.tracking);
   const side = !!catalogEntry(ex.exerciseId)?.perSide;
   const td = usesDuration(ex.tracking);
   const tdist = usesDistance(ex.tracking);
@@ -811,6 +822,7 @@ function ExerciseCard({
             onCopyPrev(
               ex.sets.map((s, i) => {
                 const p = matchPrev(prev, ex.sets, i);
+                if (!s.completed && p && usesIntervals(ex.tracking)) return { ...s, fromMin: p.fromMin ?? s.fromMin, toMin: p.toMin ?? s.toMin, incline: p.incline ?? s.incline, speedKmh: p.speedKmh ?? s.speedKmh, durationSec: p.durationSec ?? s.durationSec };
                 return !s.completed && p ? { ...s, weight: s.weight ?? p.weight, reps: s.reps ?? p.reps, durationSec: s.durationSec ?? p.durationSec, distanceM: s.distanceM ?? p.distanceM } : s;
               }),
             )
@@ -831,6 +843,40 @@ function ExerciseCard({
           <Input value={ex.notes} onChange={(e) => onNotes(e.target.value)} placeholder="Nota del ejercicio" aria-label={`Nota de ${ex.name}`} />
         </div>
       )}
+      {ti ? (
+        <div className="set-table">
+          <div className="set-head cols-int">
+            <span>#</span>
+            <span>Minutos</span>
+            <span>Incl. %</span>
+            <span>km/h</span>
+            <span>
+              <Check size={14} aria-label="Hecho" />
+            </span>
+          </div>
+          {ex.sets.map((s, i) => {
+            const iname = `intervalo ${i + 1}`;
+            const range = (p: Partial<WorkoutSet>) => onChange(s.id, { ...p, durationSec: intervalSeconds({ ...s, ...p }) });
+            return (
+              <div key={s.id} className={cx('set-row cols-int', s.completed && 'done', s.id === nextSetId && 'next')}>
+                <button className="set-num t-normal" onClick={() => onSetMenu(s.id)} aria-label={`Intervalo ${i + 1}. Eliminar`}>
+                  {i + 1}
+                </button>
+                <span className="min-range">
+                  <NumberInput value={s.fromMin ?? null} onChange={(v) => range({ fromMin: v })} placeholder="0" ariaLabel={`Minuto inicial ${iname}`} max={600} />
+                  <span aria-hidden>–</span>
+                  <NumberInput value={s.toMin ?? null} onChange={(v) => range({ toMin: v })} placeholder="5" ariaLabel={`Minuto final ${iname}`} max={600} />
+                </span>
+                <NumberInput value={s.incline ?? null} onChange={(v) => onChange(s.id, { incline: v })} placeholder="0" ariaLabel={`Inclinación ${iname}`} max={40} />
+                <NumberInput value={s.speedKmh ?? null} onChange={(v) => onChange(s.id, { speedKmh: v })} placeholder="5" ariaLabel={`Velocidad ${iname}`} max={30} />
+                <button className={cx('check-btn', s.completed && 'on')} onClick={() => onToggle(s)} aria-pressed={s.completed} aria-label={`${s.completed ? 'Desmarcar' : 'Completar'} ${iname}`}>
+                  <Check size={22} strokeWidth={3} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
       <div className="set-table">
         <div className={cx('set-head', colClass)}>
           <span>Serie</span>
@@ -892,20 +938,23 @@ function ExerciseCard({
           );
         })}
       </div>
+      )}
       <div className="wex-foot">
         <Button size="sm" variant="tinted" icon={<Plus size={16} />} onClick={onAddSet}>
-          Añadir serie
+          {ti ? 'Añadir intervalo' : 'Añadir serie'}
         </Button>
-        <Button size="sm" icon={<Timer size={16} />} onClick={onRest} aria-label={`Descanso ${fmtSeconds(ex.restSec ?? defaultRest)}. Cambiar`}>
-          {fmtSeconds(ex.restSec ?? defaultRest)}
-        </Button>
+        {!ti && (
+          <Button size="sm" icon={<Timer size={16} />} onClick={onRest} aria-label={`Descanso ${fmtSeconds(ex.restSec ?? defaultRest)}. Cambiar`}>
+            {fmtSeconds(ex.restSec ?? defaultRest)}
+          </Button>
+        )}
       </div>
     </section>
   );
 }
 
 function fmtPrevLong(s: WorkoutSet, ex: WorkoutExercise): string {
-  if (usesDuration(ex.tracking)) return fmtPrev(s, ex);
+  if (usesDuration(ex.tracking) || usesIntervals(ex.tracking)) return fmtPrev(s, ex);
   if (usesWeight(ex.tracking)) return `${fmtWeightNum(s.weight ?? 0)} ${wUnit()} × ${s.reps ?? 0} reps`;
   return `${s.reps ?? 0} reps`;
 }

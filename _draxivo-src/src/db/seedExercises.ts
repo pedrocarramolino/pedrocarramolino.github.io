@@ -6,8 +6,9 @@ import { CATALOG } from '../data/catalog';
  * y sin tocar los existentes (salvo las migraciones explícitas de `ensureLibrary`).
  * 3: biblioteca ampliada (224 ejercicios) y material «kettlebell».
  * 4: DRAXIVO 2.0, más variantes, estiramientos y movilidad.
+ * 5: caminar en cinta por intervalos (minutos, inclinación y km/h).
  */
-export const LIBRARY_VERSION = 4;
+export const LIBRARY_VERSION = 5;
 
 /** Ejercicios de la biblioteca que en versiones anteriores tenían el material «otros». */
 export const KETTLEBELL_MIGRATION = ['ex-kettlebell-swing', 'ex-turkish-getup'];

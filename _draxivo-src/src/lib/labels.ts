@@ -42,6 +42,7 @@ export const TRACKING: Record<TrackingType, string> = {
   bodyweight_reps: 'Sólo repeticiones',
   duration: 'Duración',
   distance_duration: 'Distancia y duración',
+  intervals: 'Intervalos (min, inclinación y km/h)',
 };
 
 export const SET_TYPES: Record<SetType, { label: string; short: string }> = {
@@ -70,7 +71,25 @@ export function usesWeight(t: TrackingType) {
   return t === 'weight_reps' || t === 'weighted_bodyweight' || t === 'assisted_bodyweight';
 }
 export function usesReps(t: TrackingType) {
-  return t !== 'duration' && t !== 'distance_duration';
+  return t !== 'duration' && t !== 'distance_duration' && t !== 'intervals';
+}
+/** Cinta por intervalos: minutos de–a, inclinación y km/h; se marca como hecho, sin cronómetro ni descanso. */
+export function usesIntervals(t: TrackingType) {
+  return t === 'intervals';
+}
+
+/** «Min 0–5 · 6 % · 5,5 km/h» */
+export function fmtInterval(s: { fromMin?: number | null; toMin?: number | null; incline?: number | null; speedKmh?: number | null }): string {
+  const n = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+  const parts = [`Min ${s.fromMin != null ? n(s.fromMin) : '?'}–${s.toMin != null ? n(s.toMin) : '?'}`];
+  if (s.incline != null) parts.push(`${n(s.incline)} %`);
+  if (s.speedKmh != null) parts.push(`${n(s.speedKmh)} km/h`);
+  return parts.join(' · ');
+}
+
+/** Duración en segundos de un intervalo. */
+export function intervalSeconds(s: { fromMin?: number | null; toMin?: number | null }): number | null {
+  return s.fromMin != null && s.toMin != null && s.toMin > s.fromMin ? Math.round((s.toMin - s.fromMin) * 60) : null;
 }
 export function usesDuration(t: TrackingType) {
   return t === 'duration' || t === 'distance_duration';

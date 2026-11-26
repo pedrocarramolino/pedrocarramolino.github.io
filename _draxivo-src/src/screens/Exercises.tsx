@@ -6,7 +6,7 @@ import { useToast } from '../app/context';
 import { deleteExercise, getExercise, saveExercise } from '../db/repo';
 import { exerciseHistory, personalRecords, PR_LABELS, type ExercisePoint, type PRKind } from '../domain/metrics';
 import { fmtDate, fmtDateShort } from '../lib/dates';
-import { EQUIPMENT, MOVEMENTS, MUSCLES, TRACKING, supportsLoadMetrics, usesDistance, usesDuration } from '../lib/labels';
+import { EQUIPMENT, MOVEMENTS, MUSCLES, TRACKING, supportsLoadMetrics, usesDistance, usesDuration, usesIntervals } from '../lib/labels';
 import { fmtWeightNum, num, toDisplayWeight, wUnit } from '../lib/units';
 import { LineChart } from '../ui/charts';
 import { ActionMenu, Button, Empty, IconButton, List, Loading, Page, Row, Section, Segmented, Tag, useConfirm } from '../ui/kit';
@@ -109,8 +109,8 @@ export function ExerciseDetail({ id }: { id: string }) {
         { value: 'volume', label: 'Volumen' },
         { value: 'totalReps', label: 'Reps' },
       ]
-    : usesDuration(ex.tracking)
-      ? [{ value: 'maxDuration', label: 'Duración' }, ...(usesDistance(ex.tracking) ? [{ value: 'maxDistance' as Metric, label: 'Distancia' }] : [])]
+    : usesDuration(ex.tracking) || usesIntervals(ex.tracking)
+      ? [{ value: 'maxDuration', label: usesIntervals(ex.tracking) ? 'Minutos totales' : 'Duración' }, ...(usesDistance(ex.tracking) ? [{ value: 'maxDistance' as Metric, label: 'Distancia' }] : [])]
       : [
           { value: 'maxReps', label: 'Reps máx.' },
           { value: 'totalReps', label: 'Reps totales' },
@@ -245,7 +245,7 @@ export function ExerciseDetail({ id }: { id: string }) {
           {entry && <Row title="Patrón" value={PATTERN_LABEL[entry.pattern]} />}
           <Row title="Material" value={EQUIPMENT[ex.equipment]} />
           <Row title="Secundarios" value={ex.secondaryMuscles.length ? ex.secondaryMuscles.map((x) => MUSCLES[x]).join(', ') : '—'} />
-          <Row title="Unidad" value={load || ex.tracking === 'assisted_bodyweight' ? wUnit() : usesDuration(ex.tracking) ? (usesDistance(ex.tracking) ? 'm y s' : 's') : 'reps'} />
+          <Row title="Unidad" value={load || ex.tracking === 'assisted_bodyweight' ? wUnit() : usesIntervals(ex.tracking) ? 'min, % y km/h' : usesDuration(ex.tracking) ? (usesDistance(ex.tracking) ? 'm y s' : 's') : 'reps'} />
         </List>
       </Section>
       {variants.length > 0 && (

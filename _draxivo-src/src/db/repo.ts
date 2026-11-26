@@ -183,7 +183,24 @@ export function newPlannedSet(partial: Partial<PlannedSet> = {}): PlannedSet {
   };
 }
 
+/** Intervalos iniciales de cinta: suave, inclinado y vuelta a la calma. */
+export const DEFAULT_INTERVALS = [
+  { fromMin: 0, toMin: 5, incline: 1, speedKmh: 4.5 },
+  { fromMin: 5, toMin: 20, incline: 8, speedKmh: 5 },
+  { fromMin: 20, toMin: 25, incline: 1, speedKmh: 4.5 },
+];
+
 export function newRoutineExercise(exercise: Exercise, sets = 3): RoutineExercise {
+  if (exercise.tracking === 'intervals')
+    return {
+      id: uid(),
+      exerciseId: exercise.id,
+      sets: DEFAULT_INTERVALS.map((i) => newPlannedSet({ repsMin: null, repsMax: null, ...i, durationSec: (i.toMin - i.fromMin) * 60 })),
+      restSec: 0,
+      notes: '',
+      supersetId: null,
+      effort: 'none',
+    };
   const timed = exercise.tracking === 'duration' || exercise.tracking === 'distance_duration';
   return {
     id: uid(),
@@ -354,7 +371,8 @@ export function workoutExerciseFrom(ex: Exercise, partial: Partial<WorkoutExerci
     notes: '',
     supersetId: null,
     effort: 'none',
-    sets: [newWorkoutSet()],
+    sets: ex.tracking === 'intervals' ? DEFAULT_INTERVALS.map((i) => newWorkoutSet({ ...i, durationSec: (i.toMin - i.fromMin) * 60 })) : [newWorkoutSet()],
+    ...(ex.tracking === 'intervals' ? { restSec: 0 } : {}),
     ...partial,
   };
 }
@@ -393,6 +411,8 @@ export async function startWorkout(opts: { routineId?: string | null; planEntryI
               target: { repsMin: ps.repsMin, repsMax: ps.repsMax, weight: ps.weight },
               durationSec: ps.durationSec,
               distanceM: ps.distanceM,
+              // Los intervalos de cinta llegan ya rellenos: sólo hay que marcarlos como hechos.
+              ...(ex.tracking === 'intervals' ? { fromMin: ps.fromMin ?? null, toMin: ps.toMin ?? null, incline: ps.incline ?? null, speedKmh: ps.speedKmh ?? null } : {}),
             }),
           ),
         });

@@ -6,7 +6,7 @@ import { useSettings, useToast } from '../app/context';
 import { copyExercisesToRoutine, estimateRoutineMinutes, getMeta, getRoutine, saveRoutine, setMeta } from '../db/repo';
 import { suggestionsForRoutine } from '../domain/progression';
 import { dateKey, fmtDate, fmtMinutes, fmtSeconds } from '../lib/dates';
-import { MUSCLES, SET_TYPES, usesDuration, usesWeight } from '../lib/labels';
+import { MUSCLES, SET_TYPES, usesDuration, usesWeight, usesIntervals, fmtInterval } from '../lib/labels';
 import { fmtWeight } from '../lib/units';
 import { ActionMenu, Button, Empty, IconButton, List, Loading, Page, Row, Section, Sheet, Tag, cx } from '../ui/kit';
 import { useExerciseMap, useRoutines, useStartRoutine, useStartWorkout, useWorkouts } from './shared';
@@ -151,7 +151,7 @@ export function RoutineDetail({ id }: { id: string }) {
                       <ExerciseArt exercise={ex} size={56} />
                       {ex?.name ?? 'Ejercicio eliminado'}
                     </button>
-                    <span className="small muted">Descanso {fmtSeconds(e.restSec ?? settings.defaultRestSec)}</span>
+                    {ex && usesIntervals(ex.tracking) ? <span className="small muted">Sin descanso</span> : <span className="small muted">Descanso {fmtSeconds(e.restSec ?? settings.defaultRestSec)}</span>}
                   </div>
                   <div className="small muted">
                     {ex ? MUSCLES[ex.primaryMuscle] : ''}
@@ -162,10 +162,12 @@ export function RoutineDetail({ id }: { id: string }) {
                     {e.sets.map((s, si) => (
                       <div key={s.id} className="split tabular" style={{ padding: '2px 0' }}>
                         <span className="muted">
-                          {si + 1}. {s.type !== 'normal' ? SET_TYPES[s.type].label : 'Serie'}
+                          {si + 1}. {ex && usesIntervals(ex.tracking) ? 'Intervalo' : s.type !== 'normal' ? SET_TYPES[s.type].label : 'Serie'}
                         </span>
                         <span>
-                          {ex && usesDuration(ex.tracking)
+                          {ex && usesIntervals(ex.tracking)
+                            ? fmtInterval(s)
+                            : ex && usesDuration(ex.tracking)
                             ? `${s.distanceM ? `${s.distanceM} m · ` : ''}${fmtSeconds(s.durationSec ?? 0)}`
                             : `${s.repsMin ?? '?'}${s.repsMax != null && s.repsMax !== s.repsMin ? `–${s.repsMax}` : ''} reps${side ? ' por lado' : ''}`}
                           {ex && usesWeight(ex.tracking) && s.weight != null ? ` · ${fmtWeight(s.weight)}` : ''}

@@ -6,12 +6,13 @@ import { navigate } from '../app/router';
 import { getWorkout } from '../db/repo';
 import { PR_LABELS, compareWorkouts, estimate1RM, previousEquivalent, prsInWorkout, workoutStats, type PR } from '../domain/metrics';
 import { fmtDateLong, fmtDuration, fmtSeconds, fmtMinutes } from '../lib/dates';
-import { SET_TYPES, supportsLoadMetrics, usesDistance, usesDuration, usesWeight } from '../lib/labels';
+import { SET_TYPES, supportsLoadMetrics, usesDistance, usesDuration, usesWeight, usesIntervals, fmtInterval } from '../lib/labels';
 import { fmtDistance, fmtVolume, fmtWeight, fmtWeightNum, num, wUnit } from '../lib/units';
 import { Button, List, Loading, Page, Row, Section, Stat } from '../ui/kit';
 import { useWorkouts, useExerciseMap } from './shared';
 
 export function fmtSet(s: WorkoutSet, ex: Pick<WorkoutExercise, 'tracking'>): string {
+  if (usesIntervals(ex.tracking)) return fmtInterval(s);
   const parts: string[] = [];
   if (usesWeight(ex.tracking)) {
     const sign = ex.tracking === 'weighted_bodyweight' ? '+' : ex.tracking === 'assisted_bodyweight' ? '−' : '';

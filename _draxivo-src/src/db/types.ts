@@ -46,7 +46,9 @@ export type TrackingType =
   | 'assisted_bodyweight'
   | 'bodyweight_reps'
   | 'duration'
-  | 'distance_duration';
+  | 'distance_duration'
+  /** Intervalos por minutos (de–a) con inclinación y velocidad: cinta. Sin cronómetro ni descanso. */
+  | 'intervals';
 
 export interface Exercise {
   id: ID;
@@ -77,6 +79,11 @@ export interface PlannedSet {
   rir: number | null;
   durationSec: number | null;
   distanceM: number | null;
+  /** Intervalos (cinta): minuto de inicio y de fin, inclinación (%) y velocidad (km/h). */
+  fromMin?: number | null;
+  toMin?: number | null;
+  incline?: number | null;
+  speedKmh?: number | null;
 }
 
 /** Parte de la sesión: calentamiento, bloque principal o estiramientos finales. */
@@ -139,6 +146,11 @@ export interface WorkoutSet {
   rir: number | null;
   durationSec: number | null;
   distanceM: number | null;
+  /** Intervalos (cinta): minuto de inicio y de fin, inclinación (%) y velocidad (km/h). */
+  fromMin?: number | null;
+  toMin?: number | null;
+  incline?: number | null;
+  speedKmh?: number | null;
   completed: boolean;
   completedAt: number | null;
   /** Objetivo heredado de la rutina, sólo como referencia visual. */
