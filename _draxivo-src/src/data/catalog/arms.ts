@@ -58,12 +58,12 @@ export const BICEPS: CatalogEntry[] = [
     'Dobla los codos sin separarlos del cuerpo.',
     'Baja despacio.',
   ], { aka: ['rope hammer curl'] }),
-  x('curl-arana', 'Curl araña', 'biceps', '', 'mancuernas', 'aislamiento', W, 'intermedio', 'curl', 'curl-preacher', [
+  x('curl-arana', 'Curl araña', 'biceps', '', 'mancuernas', 'aislamiento', W, 'intermedio', 'curl', 'curl-preacher-db', [
     'Túmbate boca abajo en un banco inclinado con los brazos colgando.',
     'Sube las mancuernas doblando los codos.',
     'Baja hasta estirar los brazos.',
   ], { aka: ['spider curl'] }),
-  x('curl-predicador-mancuerna', 'Curl predicador con mancuerna', 'biceps', '', 'mancuernas', 'aislamiento', W, 'principiante', 'curl', 'curl-preacher', [
+  x('curl-predicador-mancuerna', 'Curl predicador con mancuerna', 'biceps', '', 'mancuernas', 'aislamiento', W, 'principiante', 'curl', 'curl-preacher-db', [
     'Apoya un brazo en el banco Scott con una mancuerna.',
     'Sube doblando el codo.',
     'Baja hasta casi estirar.',
@@ -142,7 +142,7 @@ export const TRICEPS: CatalogEntry[] = [
     'Estira los brazos hacia delante y arriba.',
     'Vuelve doblando los codos.',
   ], { aka: ['cable overhead extension'] }),
-  x('press-frances-mancuernas', 'Press francés con mancuernas', 'triceps', '', 'mancuernas', 'aislamiento', W, 'principiante', 'tri-ext', 'skullcrusher', [
+  x('press-frances-mancuernas', 'Press francés con mancuernas', 'triceps', '', 'mancuernas', 'aislamiento', W, 'principiante', 'tri-ext', 'skullcrusher-db', [
     'Túmbate con una mancuerna en cada mano y los brazos estirados.',
     'Baja las mancuernas junto a la cabeza doblando los codos.',
     'Estira los brazos.',
@@ -191,7 +191,7 @@ export const FOREARMS: CatalogEntry[] = [
     'Camina erguido con los hombros abajo.',
     'Registra distancia y tiempo.',
   ]),
-  x('curl-muneca-mancuerna', 'Curl de muñeca con mancuerna', 'antebrazos', '', 'mancuernas', 'aislamiento', W, 'principiante', 'wrist', 'wrist-curl', [
+  x('curl-muneca-mancuerna', 'Curl de muñeca con mancuerna', 'antebrazos', '', 'mancuernas', 'aislamiento', W, 'principiante', 'wrist', 'wrist-curl-db', [
     'Apoya el antebrazo en el muslo o el banco con la palma hacia arriba.',
     'Flexiona la muñeca hacia arriba.',
     'Baja despacio.',

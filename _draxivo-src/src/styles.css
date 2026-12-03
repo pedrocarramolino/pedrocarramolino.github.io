@@ -3691,3 +3691,38 @@ input.chip {
 .lg-soft {
   background: var(--b-hl2) !important;
 }
+
+/* Mancuernas muy visibles: cabezas en gris medio con borde y contorno claro */
+:root {
+  --db-head: #5d6673;
+  --db-edge: #262a30;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --db-head: #aab3bf;
+    --db-edge: #0e1013;
+  }
+}
+:root[data-theme='dark'] {
+  --db-head: #aab3bf;
+  --db-edge: #0e1013;
+}
+.a-db-head {
+  fill: var(--db-head);
+  stroke: var(--db-edge);
+  stroke-width: 0.6;
+}
+.a-db .a-metal {
+  stroke: var(--db-edge);
+  stroke-width: 0.4;
+}
+.a-halo-shape {
+  fill: var(--art-bg);
+  stroke: var(--art-bg);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.a-grip {
+  stroke: var(--b-line);
+  stroke-width: 0.35;
+}

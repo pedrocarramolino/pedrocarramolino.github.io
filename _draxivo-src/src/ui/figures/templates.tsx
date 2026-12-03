@@ -2,7 +2,7 @@
 // a las articulaciones y punto cuya trayectoria se marca con una flecha.
 import type { ReactNode } from 'react';
 import { rel, shoulderOf, type FrontPose, type Joints, type Pose, type SidePose, type V } from './rig';
-import { band, barFront, bench, box, dumbbell, dumbbellFront, kettlebell, line, mat, pad, plate, post, pulleyTower, stack, wall } from './draw';
+import { band, barFront, bench, box, dumbbell, kettlebell, line, mat, pad, plate, post, pulleyTower, stack, wall } from './draw';
 
 export interface Template {
   a: Pose;
@@ -40,7 +40,7 @@ const held = (imp: Imp, two = true) => (j: Joints) => {
     case 'ez':
       return { front: plate(j.ha, 6.5) };
     case 'db':
-      return { back: two ? dumbbell(j.ha2) : undefined, front: dumbbell(j.ha) };
+      return { back: two ? dumbbell(j.ha2, 4.4, { from: j.el2, grip: 'far' }) : undefined, front: dumbbell(j.ha, 4.4, { from: j.el, grip: 'near' }) };
     case 'kb':
       return { front: kettlebell(rel(j.ha, 0, 4)) };
     case 'band':
@@ -109,13 +109,13 @@ function benchPress(kind: 'flat' | 'incline' | 'decline', imp: Imp): Template {
   };
 }
 
-function skullCrusher(): Template {
+function skullCrusher(imp: Imp = 'ez'): Template {
   const s = shoulderOf(BENCH_HIP, -90);
   return {
     a: { hip: BENCH_HIP, torso: -90, arm: { pts: [rel(s, 1, -14), rel(s, 2, -26)] }, leg: { to: [84, 84] } },
     b: { hip: BENCH_HIP, torso: -90, arm: { pts: [rel(s, 1, -14), rel(s, -11, -10)] }, leg: { to: [84, 84] } },
     scene: bench(20, 78, 66),
-    gear: held('ez'),
+    gear: held(imp, imp !== 'db'),
     track: hand,
   };
 }
@@ -127,7 +127,7 @@ function flyTop(): Template {
     a: base({ pts: [[48, 30], [54, 24]] }, { pts: [[72, 30], [66, 24]] }),
     b: base({ pts: [[39, 25], [27, 22]] }, { pts: [[81, 25], [93, 22]] }),
     scene: <rect x="49" y="6" width="22" height="80" rx="4" className="a-light-frame" />,
-    gear: (j) => ({ front: <>{dumbbellFront(j.ha, true)}{dumbbellFront(j.ha2, true)}</> }),
+    gear: (j) => ({ front: <>{dumbbell(j.ha, 4, { from: j.el, grip: 'near' })}{dumbbell(j.ha2, 4, { from: j.el2, grip: 'near' })}</> }),
     track: hand,
     bulge: -0.2,
   };
@@ -319,7 +319,7 @@ function lateralRaise(cable: boolean, withBand = false): Template {
   return {
     a: standF({ armL: { to: [47, 53] }, armR: { to: [73, 53] } }),
     b: standF({ armL: { to: [28, 28] }, armR: { to: [92, 28] } }),
-    gear: withBand ? (j) => ({ back: <>{band(j.an, j.ha)}{band(j.an2, j.ha2)}</> }) : (j) => ({ front: <>{dumbbellFront(j.ha, true)}{dumbbellFront(j.ha2, true)}</> }),
+    gear: withBand ? (j) => ({ back: <>{band(j.an, j.ha)}{band(j.an2, j.ha2)}</> }) : (j) => ({ front: <>{dumbbell(j.ha, 4, { from: j.el, grip: 'near' })}{dumbbell(j.ha2, 4, { from: j.el2, grip: 'near' })}</> }),
     track: hand,
     bulge: 0.12,
   };
@@ -343,14 +343,14 @@ function rearFly(cable = false): Template {
     a: { hip: h, torso: 105, arm: { to: rel(s, 1, 26) }, leg: { to: [58, 84] } },
     b: { hip: h, torso: 105, arm: { pts: [rel(s, -3, 6), rel(s, -1, -2)] }, arm2: { pts: [rel(s, -3, 6), rel(s, -1, -2)] }, leg: { to: [58, 84] } },
     scene: cable ? pulleyTower(106, 56) : undefined,
-    gear: cable ? (j) => ({ back: line([104, 56], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.2" className="a-dark" /> }) : (j) => ({ front: dumbbell(j.ha) }),
+    gear: cable ? (j) => ({ back: line([104, 56], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.2" className="a-dark" /> }) : (j) => ({ front: dumbbell(j.ha, 4.4, { from: j.el, grip: 'near' }) }),
     track: hand,
   };
 }
 
-function uprightRow(): Template {
+function uprightRow(imp: Imp = 'bar'): Template {
   const s = shoulderOf(HIP, 180);
-  return { a: stand({ arm: { to: rel(s, 3, 26) } }), b: stand({ arm: { pts: [rel(s, -6, -5), rel(s, 4, 6)] } }), gear: held('bar'), track: hand };
+  return { a: stand({ arm: { to: rel(s, 3, 26) } }), b: stand({ arm: { pts: [rel(s, -6, -5), rel(s, 4, 6)] } }), gear: held(imp), track: hand };
 }
 
 function handstandPushup(): Template {
@@ -482,7 +482,7 @@ function oneArmRow(kickback = false): Template {
     a: kickback ? base({ pts: [rel(s, -14, 2), rel(s, -14, 15)] }) : base({ to: rel(s, 2, 26) }),
     b: kickback ? base({ pts: [rel(s, -14, 2), rel(s, -27, 1)] }) : base({ to: rel(s, -6, 6), bend: 1 }),
     scene: bench(12, 62, 71),
-    gear: (j) => ({ front: dumbbell(j.ha) }),
+    gear: (j) => ({ front: dumbbell(j.ha, 4.4, { from: j.el, grip: 'near' }) }),
     track: hand,
   };
 }
@@ -615,7 +615,7 @@ function curlIncline(): Template {
   };
 }
 
-function preacher(): Template {
+function preacher(imp: Imp = 'ez'): Template {
   const h: V = [42, 66];
   const s = shoulderOf(h, 176);
   const el = rel(s, 10, 10);
@@ -630,7 +630,7 @@ function preacher(): Template {
         {post(40, 72)}
       </>
     ),
-    gear: held('ez'),
+    gear: held(imp, false),
     track: hand,
     bulge: 0.25,
   };
@@ -643,7 +643,7 @@ function concentration(): Template {
     a: { hip: h, torso: 150, arm: { to: rel(s, 2, 26) }, leg: { to: [66, 84] } },
     b: { hip: h, torso: 150, arm: { pts: [rel(s, 4, 13), rel(s, 0, 1)] }, leg: { to: [66, 84] } },
     scene: bench(26, 56, 70),
-    gear: (j) => ({ front: dumbbell(j.ha) }),
+    gear: (j) => ({ front: dumbbell(j.ha, 4.4, { from: j.el, grip: 'near' }) }),
     track: hand,
     bulge: 0.3,
   };
@@ -679,20 +679,20 @@ function overheadExt(imp: Imp = 'db'): Template {
         {pad([46, 70], [46, 40])}
       </>
     ),
-    gear: (j) => ({ front: imp === 'kb' ? kettlebell(rel(j.ha, 0, -3), 5) : imp === 'cable' ? <>{line([98, 84], j.ha)}<circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" /></> : dumbbell(j.ha, 4.8) }),
+    gear: (j) => ({ front: imp === 'kb' ? kettlebell(rel(j.ha, 0, -3), 5) : imp === 'cable' ? <>{line([98, 84], j.ha)}<circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" /></> : dumbbell(j.ha, 4.8, { axis: 90, grip: 'near' }) }),
     track: hand,
     scale: 0.9,
   };
 }
 
-function wristCurl(): Template {
+function wristCurl(imp: Imp = 'ez'): Template {
   const h: V = [42, 66];
   const el: V = [54, 62];
   return {
     a: { hip: h, torso: 168, arm: { pts: [el, [67, 65]] }, leg: { to: [66, 84] } },
     b: { hip: h, torso: 168, arm: { pts: [el, [67, 56]] }, leg: { to: [66, 84] } },
     scene: bench(24, 54, 70),
-    gear: held('ez'),
+    gear: held(imp, false),
     track: hand,
   };
 }
@@ -922,7 +922,7 @@ function hipThrust(imp: Imp): Template {
     a: { hip: [53, 77], torso: -128, arm: { to: [57, 70] }, leg: { to: [74, 84] } },
     b: { hip: [53, 61], torso: -96, arm: { to: [55, 54] }, leg: { to: [74, 84] } },
     scene: imp === 'bw' ? mat(8, 92) : bench(10, 36, 62),
-    gear: imp === 'bar' ? (j) => ({ front: plate(rel(j.hip, 2, -9)) }) : imp === 'db' ? (j) => ({ front: dumbbell(rel(j.hip, 2, -5)) }) : undefined,
+    gear: imp === 'bar' ? (j) => ({ front: plate(rel(j.hip, 2, -9)) }) : imp === 'db' ? (j) => ({ front: dumbbell(rel(j.hip, 2, -6), 4.4, { axis: 0 }) }) : undefined,
     track: hip,
   };
 }
@@ -1364,7 +1364,7 @@ function pulloverDb(): Template {
     a: { hip: BENCH_HIP, torso: -90, arm: { to: rel(s, 0, -26) }, leg: { to: [84, 84] } },
     b: { hip: BENCH_HIP, torso: -90, arm: { to: rel(s, -25, -4) }, leg: { to: [84, 84] } },
     scene: bench(20, 78, 66),
-    gear: (j) => ({ front: dumbbell(j.ha, 4.8) }),
+    gear: (j) => ({ front: dumbbell(j.ha, 4.8, { from: j.el, grip: 'near' }) }),
     track: hand,
     bulge: 0.3,
   };
@@ -1415,7 +1415,7 @@ function renegadeRow(): Template {
   return {
     a: { ...base, arm: { to: [80, 84] } },
     b: { ...base, arm: { pts: [[68, 52], [72, 64]] } },
-    gear: (j) => ({ back: dumbbell(rel(j.ha2, 0, -3)), front: dumbbell(rel(j.ha, 0, -1)) }),
+    gear: (j) => ({ back: dumbbell(rel(j.ha2, 0, 1), 4.4, { axis: 0 }), front: dumbbell(rel(j.ha, 0, 1), 4.4, { axis: 0, grip: 'near' }) }),
     scene: mat(12, 96),
     track: hand,
   };
@@ -1720,7 +1720,7 @@ function sideBend(withDb = false): Template {
   return {
     a: standF({ armL: { to: [49, 52] }, armR: withDb ? { to: [72, 51] } : { to: [64, 2] } }),
     b: standF({ torso: 196, armL: { to: [42, 56] }, armR: withDb ? { to: [68, 54] } : { to: [40, 8] } }),
-    gear: withDb ? (j) => ({ front: dumbbellFront(j.ha, true) }) : undefined,
+    gear: withDb ? (j) => ({ front: dumbbell(j.ha, 4, { from: j.el, grip: 'near' }) }) : undefined,
     track: hand,
     scale: withDb ? 1 : 0.9,
   };
@@ -1820,7 +1820,8 @@ export const TEMPLATES = {
   'front-raise-plate': () => frontRaise(true),
   'rear-fly': () => rearFly(),
   'rear-fly-cable': () => rearFly(true),
-  'upright-row': uprightRow,
+  'upright-row': () => uprightRow(),
+  'upright-row-db': () => uprightRow('db'),
   'handstand-pushup': handstandPushup,
   'face-pull': facePull,
   deadlift: () => deadlift('bar', false),
@@ -1848,14 +1849,17 @@ export const TEMPLATES = {
   'curl-cable': () => curlStand('cable'),
   'curl-band': () => curlStand('band'),
   'curl-incline': curlIncline,
-  'curl-preacher': preacher,
+  'curl-preacher': () => preacher(),
+  'curl-preacher-db': () => preacher('db'),
   'curl-concentration': concentration,
   'pushdown-bar': () => pushdown(false),
   'pushdown-rope': () => pushdown(true),
-  skullcrusher: skullCrusher,
+  skullcrusher: () => skullCrusher(),
+  'skullcrusher-db': () => skullCrusher('db'),
   'overhead-ext': overheadExt,
   kickback: () => oneArmRow(true),
-  'wrist-curl': wristCurl,
+  'wrist-curl': () => wristCurl(),
+  'wrist-curl-db': () => wristCurl('db'),
   farmer,
   'dead-hang': deadHang,
   'squat-back': () => squat('back'),

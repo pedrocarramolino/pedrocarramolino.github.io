@@ -137,7 +137,7 @@ const GYM: CatalogEntry[] = [
     'Baja la barra hacia la barbilla doblando los codos hacia delante.',
     'Empuja hasta estirar los brazos.',
   ], { aka: ['jm press'] }),
-  x('extension-tate', 'Extensión Tate', 'triceps', '', 'mancuernas', 'aislamiento', W, 'intermedio', 'tri-ext', 'skullcrusher', [
+  x('extension-tate', 'Extensión Tate', 'triceps', '', 'mancuernas', 'aislamiento', W, 'intermedio', 'tri-ext', 'skullcrusher-db', [
     'Túmbate con las mancuernas arriba, palmas hacia los pies.',
     'Baja las mancuernas hacia el pecho abriendo los codos.',
     'Estira los brazos.',

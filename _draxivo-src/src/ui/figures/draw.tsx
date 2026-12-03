@@ -24,35 +24,53 @@ export function plate(c: V, r = 9): ReactNode {
     </g>
   );
 }
-/** Mancuerna en tres cuartos: mango y dos cabezas, para que se reconozca en cualquier postura. */
-export function dumbbell(c: V, r = 4.4): ReactNode {
-  const ang = -14;
-  const L = r * 1.05;
-  const hw = r * 0.62;
-  const hh = r * 0.95;
-  const head = (x: number) => <rect x={f(x - hw / 2)} y={f(-hh)} width={f(hw)} height={f(hh * 2)} rx={f(hw * 0.35)} className="a-dark" />;
+export interface DumbbellOpts {
+  /** Codo del brazo que la sujeta: el mango queda atravesado en la mano (perpendicular al antebrazo). */
+  from?: V;
+  /** Ángulo fijo del mango en grados (si no hay codo). */
+  axis?: number;
+  /** Dibuja el puño encima del mango: brazo cercano o del fondo. */
+  grip?: 'near' | 'far';
+}
+
+/** Formas de la mancuerna centradas en el origen, con el mango en horizontal. */
+function dumbbellShapes(r: number, cls: { head: string; handle: string; shine?: string }) {
+  const L = r * 1.2;
+  const hw = r * 0.85;
+  const hh = r * 1.15;
+  const head = (x: number, k: number) => (
+    <rect x={f(x - (hw * k) / 2)} y={f(-hh * k)} width={f(hw * k)} height={f(hh * 2 * k)} rx={f(hw * 0.3)} className={cls.head} />
+  );
   return (
-    <g transform={`translate(${f(c[0])} ${f(c[1])}) rotate(${ang})`}>
-      <rect x={f(-L)} y={-0.9} width={f(L * 2)} height={1.8} rx={0.9} className="a-metal" />
-      {head(-L)}
-      {head(L)}
-      <rect x={f(-L - hw / 2 + 0.6)} y={f(-hh + 0.8)} width={0.9} height={f(hh * 2 - 1.6)} rx={0.4} className="a-shine" />
-      <rect x={f(L - hw / 2 + 0.6)} y={f(-hh + 0.8)} width={0.9} height={f(hh * 2 - 1.6)} rx={0.4} className="a-shine" />
+    <>
+      <rect x={f(-L)} y={-1} width={f(L * 2)} height={2} rx={1} className={cls.handle} />
+      {/* La cabeza del fondo un poco menor: da sensación de profundidad. */}
+      {head(-L, 0.88)}
+      {head(L, 1)}
+      {cls.shine && <rect x={f(L - hw / 2 + 0.7)} y={f(-hh + 1)} width={1} height={f(hh * 2 - 2)} rx={0.5} className={cls.shine} />}
+    </>
+  );
+}
+
+/**
+ * Mancuerna bien visible: cabezas grandes en gris medio con borde, un contorno claro que la
+ * separa del cuerpo y, si se indica, el puño que la sujeta dibujado encima del mango.
+ */
+export function dumbbell(c: V, r = 4.4, o: DumbbellOpts = {}): ReactNode {
+  const ang = o.from ? (Math.atan2(c[1] - o.from[1], c[0] - o.from[0]) * 180) / Math.PI + 90 : (o.axis ?? -14);
+  return (
+    <g className="a-db">
+      <g transform={`translate(${f(c[0])} ${f(c[1])}) rotate(${f(ang)})`}>
+        <g className="a-halo">{dumbbellShapes(r, { head: 'a-halo-shape', handle: 'a-halo-shape' })}</g>
+        {dumbbellShapes(r, { head: 'a-db-head', handle: 'a-metal', shine: 'a-shine' })}
+      </g>
+      {o.grip && <circle cx={f(c[0])} cy={f(c[1])} r={2.3} className={o.grip === 'far' ? 'b-skin-far a-grip' : 'b-skin a-grip'} />}
     </g>
   );
 }
-/** Mancuerna vista de frente, horizontal o vertical. */
-export function dumbbellFront(c: V, vertical = false): ReactNode {
-  const [x, y] = c;
-  return (
-    <g transform={`translate(${f(x)} ${f(y)})${vertical ? ' rotate(90)' : ''}`}>
-      <rect x={-5.6} y={-0.9} width={11.2} height={1.8} rx={0.9} className="a-metal" />
-      <rect x={-8.2} y={-3.8} width={3.4} height={7.6} rx={1.2} className="a-dark" />
-      <rect x={4.8} y={-3.8} width={3.4} height={7.6} rx={1.2} className="a-dark" />
-      <rect x={-7.5} y={-2.9} width={0.9} height={5.8} rx={0.4} className="a-shine" />
-      <rect x={5.5} y={-2.9} width={0.9} height={5.8} rx={0.4} className="a-shine" />
-    </g>
-  );
+/** Mancuerna vista de frente, horizontal o vertical, con el puño encima. */
+export function dumbbellFront(c: V, vertical = false, grip: 'near' | 'far' | false = 'near'): ReactNode {
+  return dumbbell(c, 4, { axis: vertical ? 90 : 0, grip: grip || undefined });
 }
 /** Barra vista de frente entre dos puntos, con discos. */
 export function barFront(y: number, x1 = 14, x2 = 106, plates = true): ReactNode {
