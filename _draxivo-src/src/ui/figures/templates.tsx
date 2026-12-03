@@ -1002,7 +1002,7 @@ function plank(side: boolean): Template {
     });
     return { a: p(72), b: p(66), scene: mat(10, 100), track: hip };
   }
-  const p: SidePose = { hip: [50, 70], torso: 95, arm: { pts: [[74, 82], [86, 83]] }, leg: { to: [20, 79] }, toe: [18, 84] };
+  const p: SidePose = { hip: [50, 70], torso: 95, arm: { pts: [[74, 82], [86, 83]] }, leg: { to: [15.5, 79.5] }, toe: [13, 84] };
   return { a: p, b: p, scene: mat(12, 96) };
 }
 

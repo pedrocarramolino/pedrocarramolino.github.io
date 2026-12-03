@@ -1,7 +1,7 @@
 // Service worker de DRAXIVO. Generado en el build.
-const VERSION = 'mx7idz94';
+const VERSION = 'mx7jbbaf';
 const CACHE = 'draxivo-' + VERSION;
-const PRECACHE = ["./","index.html","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/maskable-512.png","assets/index-a3ypVUuJ.js","assets/index-6zie3-wX.css"];
+const PRECACHE = ["./","index.html","manifest.webmanifest","icons/icon.svg","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/maskable-512.png","assets/index-6e8ETps8.js","assets/index-IlQYiapt.css"];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));

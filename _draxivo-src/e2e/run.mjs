@@ -424,7 +424,8 @@ await step('Ilustración paso a paso: inicio, recorrido y final con señales de 
   const items = await howto.locator('.cue-list li').count();
   assert(items >= 2 && marks === items, `señales: ${marks} marcas, ${items} explicaciones`);
   await howto.getByText('Cadera atrás y abajo').waitFor();
-  await page.locator('.ex-hero .fig-hl2, .ex-seq .fig-hl2, .ex-seq .fig-hl2-fill').first().waitFor({ state: 'attached' });
+  await page.locator('.ex-seq .b-hl2').first().waitFor({ state: 'attached' });
+  assert((await page.locator('.ex-seq .b-skin').count()) > 0 && (await page.locator('.ex-seq .b-hl').count()) > 0, 'falta el cuerpo o el músculo principal');
   await shot('50-paso-a-paso');
 });
 

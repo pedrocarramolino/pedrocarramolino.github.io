@@ -3584,3 +3584,110 @@ input.chip {
 .guide-sheet .howto {
   margin-top: 14px;
 }
+
+/* Cuerpo humano de las ilustraciones */
+:root {
+  --b-skin: #e3b996;
+  --b-skin-far: #c39673;
+  --b-shirt: #5b6470;
+  --b-shirt-far: #7a828d;
+  --b-shorts: #3a4049;
+  --b-shorts-far: #555c66;
+  --b-shoe: #1f2329;
+  --b-shoe-far: #40454d;
+  --b-hair: #3a2f27;
+  --b-line: rgba(20, 22, 26, 0.22);
+  --b-hl: #3d74b8;
+  --b-hl2: #93b4da;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --b-shirt: #6d747f;
+    --b-shirt-far: #555b64;
+    --b-shorts: #3c414a;
+    --b-shorts-far: #30343b;
+    --b-shoe: #15181c;
+    --b-shoe-far: #2b2f35;
+    --b-line: rgba(0, 0, 0, 0.45);
+    --b-hl: #6fa6ea;
+    --b-hl2: #3f5f86;
+  }
+}
+:root[data-theme='dark'] {
+  --b-shirt: #6d747f;
+  --b-shirt-far: #555b64;
+  --b-shorts: #3c414a;
+  --b-shorts-far: #30343b;
+  --b-shoe: #15181c;
+  --b-shoe-far: #2b2f35;
+  --b-line: rgba(0, 0, 0, 0.45);
+  --b-hl: #6fa6ea;
+  --b-hl2: #3f5f86;
+}
+.b-body path,
+.b-body circle,
+.b-body ellipse {
+  stroke: var(--b-line);
+  stroke-width: 0.35;
+  stroke-linejoin: round;
+}
+.b-skin {
+  fill: var(--b-skin);
+}
+.b-skin-far {
+  fill: var(--b-skin-far);
+}
+.b-shirt {
+  fill: var(--b-shirt);
+}
+.b-shirt-far {
+  fill: var(--b-shirt-far);
+}
+.b-shorts {
+  fill: var(--b-shorts);
+}
+.b-shorts-far {
+  fill: var(--b-shorts-far);
+}
+.b-shoe {
+  fill: var(--b-shoe);
+}
+.b-shoe-far {
+  fill: var(--b-shoe-far);
+}
+.b-hair,
+.b-hair-far {
+  fill: var(--b-hair);
+}
+.b-ear {
+  fill: var(--b-skin-far);
+}
+.b-eye {
+  fill: #2a2420;
+  stroke: none !important;
+}
+.b-ghost {
+  fill: var(--fig-ghost);
+  opacity: 0.5;
+}
+.b-body .b-hl,
+.b-body .b-hl2 {
+  stroke: none;
+}
+.b-hl {
+  fill: var(--b-hl);
+  opacity: 0.92;
+}
+.b-hl2 {
+  fill: var(--b-hl2);
+  opacity: 0.9;
+}
+.a-shine {
+  fill: rgba(255, 255, 255, 0.28);
+}
+.lg-main {
+  background: var(--b-hl) !important;
+}
+.lg-soft {
+  background: var(--b-hl2) !important;
+}
