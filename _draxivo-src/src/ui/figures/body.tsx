@@ -62,6 +62,14 @@ const R = {
 };
 
 type Tone = 'near' | 'far' | 'ghost';
+
+/** Articulación visible (hombro, codo, muñeca, cadera, rodilla, tobillo): disco claro con aro oscuro. */
+function Jt({ p, r, tone }: { p: V; r: number; tone: Tone }) {
+  if (tone === 'ghost') return null;
+  return <circle cx={f(p[0])} cy={f(p[1])} r={r} className={tone === 'far' ? 'b-jt b-jt-far' : 'b-jt'} />;
+}
+/** Radios de las articulaciones. */
+const J = { sh: 1.9, el: 1.6, wr: 1.1, hip: 2.1, kn: 1.8, an: 1.25 };
 const C = (part: 'skin' | 'shirt' | 'shorts' | 'shoe' | 'hair', tone: Tone) => (tone === 'ghost' ? 'b-ghost' : `b-${part}${tone === 'far' ? '-far' : ''}`);
 
 // ---------- Vista lateral ----------
@@ -173,6 +181,9 @@ function Leg({ hip, kn, an, to, tone, hl }: { hip: V; kn: V; an: V; to: V; tone:
       <path d={capsule(hip, lerp(hip, kn, 0.4), R.thigh[0] + 0.35, R.thigh[0])} className={C('shorts', tone)} />
       {/* Zapatilla */}
       <path d={capsule(heel, add(to, footDir, 0.4), 2.1, 1.7)} className={C('shoe', tone)} />
+      <Jt p={hip} r={J.hip} tone={tone} />
+      <Jt p={kn} r={J.kn} tone={tone} />
+      <Jt p={an} r={J.an} tone={tone} />
     </g>
   );
 }
@@ -198,6 +209,9 @@ function Arm({ sh, el, ha, tone, hl, facing }: { sh: V; el: V; ha: V; tone: Tone
       <path d={capsule(sh, lerp(sh, el, 0.38), R.upper[0] + 0.7, R.upper[0] + 0.3)} className={C('shirt', tone)} />
       {delt && <circle cx={f(sh[0])} cy={f(sh[1])} r={3.1} className={delt} />}
       <circle cx={f(ha[0])} cy={f(ha[1])} r={R.hand} className={C('skin', tone)} />
+      <Jt p={sh} r={J.sh} tone={tone} />
+      <Jt p={el} r={J.el} tone={tone} />
+      <Jt p={lerp(el, ha, 0.9)} r={J.wr} tone={tone} />
     </g>
   );
 }
@@ -265,6 +279,9 @@ function FrontBody({ j, tone, muscle, secondary }: { j: Joints; tone: Tone; musc
       {hl('gemelos') && <path d={capsule(lerp(kn, an, 0.12), lerp(kn, an, 0.55), 2.1, 1.4)} className={hl('gemelos')!} />}
       <path d={capsule(hip, lerp(hip, kn, 0.36), R.thigh[0] + 0.25, R.thigh[0] - 0.1)} className={C('shorts', tone)} />
       <path d={capsule(an, add(to, norm(sub(to, an)), 0.3), 2, 1.8)} className={C('shoe', tone)} />
+      <Jt p={hip} r={J.hip} tone={tone} />
+      <Jt p={kn} r={J.kn} tone={tone} />
+      <Jt p={an} r={J.an} tone={tone} />
     </g>
   );
   const armPair = (sh: V, el: V, ha: V) => (
@@ -276,6 +293,9 @@ function FrontBody({ j, tone, muscle, secondary }: { j: Joints; tone: Tone; musc
       <path d={capsule(sh, lerp(sh, el, 0.38), R.upper[0] + 0.7, R.upper[0] + 0.3)} className={C('shirt', tone)} />
       {hl('hombros') && <circle cx={f(sh[0])} cy={f(sh[1])} r={3.2} className={hl('hombros')!} />}
       <circle cx={f(ha[0])} cy={f(ha[1])} r={R.hand} className={C('skin', tone)} />
+      <Jt p={sh} r={J.sh} tone={tone} />
+      <Jt p={el} r={J.el} tone={tone} />
+      <Jt p={lerp(el, ha, 0.9)} r={J.wr} tone={tone} />
     </g>
   );
   const mid = lerp(j.hip, j.neck, 0.5);

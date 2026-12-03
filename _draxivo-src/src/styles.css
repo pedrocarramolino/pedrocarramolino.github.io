@@ -3726,3 +3726,34 @@ input.chip {
   stroke: var(--b-line);
   stroke-width: 0.35;
 }
+
+/* Articulaciones visibles del muñeco */
+:root {
+  --b-jt: #fbf7f1;
+  --b-jt-far: #ddd6cc;
+  --b-jt-ring: #23272d;
+  --b-jt-ring-far: #5a6069;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --b-jt: #f1ece4;
+    --b-jt-far: #b9b2a8;
+    --b-jt-ring: #0b0d10;
+    --b-jt-ring-far: #2b2f35;
+  }
+}
+:root[data-theme='dark'] {
+  --b-jt: #f1ece4;
+  --b-jt-far: #b9b2a8;
+  --b-jt-ring: #0b0d10;
+  --b-jt-ring-far: #2b2f35;
+}
+.b-body .b-jt {
+  fill: var(--b-jt);
+  stroke: var(--b-jt-ring);
+  stroke-width: 0.75;
+}
+.b-body .b-jt-far {
+  fill: var(--b-jt-far);
+  stroke: var(--b-jt-ring-far);
+}
