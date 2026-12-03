@@ -8,7 +8,7 @@ const GYM: CatalogEntry[] = [
     'Baja la barra al pecho y mantenla quieta uno o dos segundos.',
     'Empuja con fuerza sin rebotar.',
   ], { role: 'main', aka: ['paused bench'] }),
-  x('press-inclinado-multipower', 'Press inclinado en multipower', 'pecho', 'hombros triceps', 'maquina', 'compuesto', W, 'principiante', 'press-h', 'incline-bar', [
+  x('press-inclinado-multipower', 'Press inclinado en multipower', 'pecho', 'hombros triceps', 'maquina', 'compuesto', W, 'principiante', 'press-h', 'incline-smith', [
     'Banco a 30–45° bajo la barra guiada.',
     'Desbloquea la barra y bájala a la parte alta del pecho.',
     'Empuja hasta estirar los brazos.',
@@ -90,7 +90,7 @@ const GYM: CatalogEntry[] = [
     'Empújala hacia arriba y adelante.',
     'Baja controlando.',
   ], { side: true, aka: ['landmine press'] }),
-  x('elevaciones-laterales-maquina', 'Elevaciones laterales en máquina', 'hombros', '', 'maquina', 'aislamiento', W, 'principiante', 'lateral', 'lateral-db', [
+  x('elevaciones-laterales-maquina', 'Elevaciones laterales en máquina', 'hombros', '', 'maquina', 'aislamiento', W, 'principiante', 'lateral', 'lateral-machine', [
     'Ajusta el asiento para que el hombro quede alineado con el eje.',
     'Eleva los brazos hasta la altura de los hombros.',
     'Baja despacio.',
@@ -100,7 +100,7 @@ const GYM: CatalogEntry[] = [
     'Eleva los brazos en diagonal formando una Y.',
     'Baja despacio.',
   ], { aka: ['y raise'] }),
-  x('remo-al-menton-polea', 'Remo al mentón en polea', 'hombros', 'espalda', 'polea', 'compuesto', W, 'intermedio', 'lateral', 'upright-row', [
+  x('remo-al-menton-polea', 'Remo al mentón en polea', 'hombros', 'espalda', 'polea', 'compuesto', W, 'intermedio', 'lateral', 'upright-row-cable', [
     'De pie frente a la polea baja con una barra corta.',
     'Eleva la barra pegada al cuerpo hasta el pecho.',
     'Baja despacio.',
@@ -210,7 +210,7 @@ const GYM: CatalogEntry[] = [
     'Salta al otro lado.',
   ], { aka: ['skaters'] }),
   // Isquios y glúteos
-  x('curl-femoral-pie', 'Curl femoral de pie', 'isquios', '', 'maquina', 'aislamiento', W, 'principiante', 'leg-curl', 'leg-curl-seated', [
+  x('curl-femoral-pie', 'Curl femoral de pie', 'isquios', '', 'maquina', 'aislamiento', W, 'principiante', 'leg-curl', 'leg-curl-standing', [
     'De pie en la máquina con el rodillo detrás del tobillo.',
     'Lleva el talón hacia el glúteo.',
     'Baja despacio.',
@@ -245,7 +245,7 @@ const GYM: CatalogEntry[] = [
     'Baja con el pecho erguido.',
     'Sube apretando los glúteos.',
   ]),
-  x('abduccion-polea', 'Abducción de cadera en polea', 'gluteos', '', 'polea', 'aislamiento', W, 'principiante', 'abduct', 'cable-kickback', [
+  x('abduccion-polea', 'Abducción de cadera en polea', 'gluteos', '', 'polea', 'aislamiento', W, 'principiante', 'abduct', 'abduct-cable', [
     'De lado a la polea baja con la tobillera en la pierna más alejada.',
     'Separa la pierna hacia fuera.',
     'Vuelve despacio.',
@@ -277,7 +277,7 @@ const GYM: CatalogEntry[] = [
     'Eleva el cuerpo recto apoyado sólo en los hombros.',
     'Bájalo lo más lento posible.',
   ], { aka: ['dragon flag'] }),
-  x('crunch-maquina', 'Crunch en máquina', 'abdominales', '', 'maquina', 'aislamiento', W, 'principiante', 'core-flex', 'cable-crunch', [
+  x('crunch-maquina', 'Crunch en máquina', 'abdominales', '', 'maquina', 'aislamiento', W, 'principiante', 'core-flex', 'crunch-machine', [
     'Siéntate con los pies sujetos y las asas junto al pecho.',
     'Flexiona el tronco hacia delante.',
     'Vuelve despacio.',

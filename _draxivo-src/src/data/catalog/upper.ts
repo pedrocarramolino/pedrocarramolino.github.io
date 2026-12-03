@@ -74,7 +74,7 @@ export const CHEST: CatalogEntry[] = [
     'Vuelve despacio sin dejar que la banda tire de ti.',
   ], { tips: ['Revisa que la banda no tenga cortes y que el anclaje sea firme.'] }),
   // Nuevos
-  x('press-banca-multipower', 'Press de banca en multipower', 'pecho', 'triceps hombros', 'maquina', 'compuesto', W, 'principiante', 'press-h', 'bench-bar', [
+  x('press-banca-multipower', 'Press de banca en multipower', 'pecho', 'triceps hombros', 'maquina', 'compuesto', W, 'principiante', 'press-h', 'bench-smith', [
     'Coloca el banco para que la barra baje a la mitad del pecho.',
     'Desbloquea la barra girando las muñecas.',
     'Baja controlado y empuja hasta estirar los brazos.',

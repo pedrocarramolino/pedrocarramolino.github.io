@@ -68,7 +68,7 @@ export const BICEPS: CatalogEntry[] = [
     'Sube doblando el codo.',
     'Baja hasta casi estirar.',
   ]),
-  x('curl-maquina', 'Curl de bíceps en máquina', 'biceps', '', 'maquina', 'aislamiento', W, 'principiante', 'curl', 'curl-preacher', [
+  x('curl-maquina', 'Curl de bíceps en máquina', 'biceps', '', 'maquina', 'aislamiento', W, 'principiante', 'curl', 'curl-preacher-machine', [
     'Ajusta el asiento para que los codos queden alineados con el eje.',
     'Dobla los codos hasta arriba.',
     'Baja controlando.',

@@ -225,6 +225,11 @@ export function ExerciseGuideSheet({ ex, onClose, action, showDetailLink = true 
   );
 }
 
+/** En máquinas y poleas (no de cardio) se marca en naranja la parte que mueve la persona. */
+function movesMachine(ex: Exercise): boolean {
+  return (ex.equipment === 'maquina' || ex.equipment === 'polea') && catalogEntry(ex)?.pattern !== 'cardio';
+}
+
 /** Secuencia 1-2-3 con las señales numeradas y su explicación. */
 export function HowToSequence({ ex }: { ex: Exercise }) {
   const cues = cuesFor(ex);
@@ -245,7 +250,14 @@ export function HowToSequence({ ex }: { ex: Exercise }) {
         </ol>
       )}
       <p className="howto-legend">
-        <i className="lg lg-main" /> Músculo principal <i className="lg lg-soft" /> Secundarios <span>· La flecha del paso 2 marca la trayectoria</span>
+        <i className="lg lg-main" /> Músculo principal <i className="lg lg-soft" /> Secundarios
+        {movesMachine(ex) && (
+          <>
+            {' '}
+            <i className="lg lg-move" /> Parte de la máquina que mueves
+          </>
+        )}
+        <span>· La flecha del paso 2 marca la trayectoria</span>
       </p>
     </div>
   );

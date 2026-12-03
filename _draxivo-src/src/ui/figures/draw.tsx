@@ -95,7 +95,96 @@ export function kettlebell(c: V, r = 6): ReactNode {
   );
 }
 export function line(a: V, b: V, cls = 'a-cable-line', w = 1.3): ReactNode {
-  return <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} className={cls} strokeWidth={w} strokeLinecap="round" />;
+  const l = <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} className={cls} strokeWidth={w} strokeLinecap="round" />;
+  // La estructura de las máquinas lleva un borde oscuro para destacar sobre el fondo.
+  if (cls === 'a-frame-line' || cls === 'a-lever')
+    return (
+      <g>
+        <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} className="a-edge-line" strokeWidth={w + 1.4} strokeLinecap="round" />
+        {l}
+      </g>
+    );
+  return l;
+}
+
+// ---------- Partes móviles de máquinas y poleas (en naranja: lo que mueve la persona) ----------
+export type HandleKind = 'd' | 'bar' | 'rope' | 'strap' | 'none';
+
+/** Asa en el extremo del cable: D (una mano), barra recta, cuerda o tobillera. */
+export function handle(at: V, kind: HandleKind, from?: V): ReactNode {
+  if (kind === 'none') return null;
+  const ang = from ? angleOf(from, at) : 0;
+  const u = dir(ang);
+  const n: V = [u[1], -u[0]];
+  if (kind === 'rope') {
+    const l1 = add(add(at, u, 5), n, 2.2);
+    const l2 = add(add(at, u, 5), n, -2.2);
+    return (
+      <g className="a-handle">
+        <path d={`M${pt(at)} L${pt(l1)} M${pt(at)} L${pt(l2)}`} className="a-move-edge" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+        <path d={`M${pt(at)} L${pt(l1)} M${pt(at)} L${pt(l2)}`} className="a-move-line" strokeWidth="2" strokeLinecap="round" fill="none" />
+      </g>
+    );
+  }
+  if (kind === 'strap') return <circle cx={f(at[0])} cy={f(at[1])} r="3" className="a-move" />;
+  const half = kind === 'bar' ? 7.5 : 3.6;
+  // La barra recta se ve horizontal; la D, atravesada respecto al cable.
+  const d: V = kind === 'bar' ? [1, 0] : n;
+  const p1 = add(at, d, -half);
+  const p2 = add(at, d, half);
+  return (
+    <g className="a-handle">
+      <line x1={f(p1[0])} y1={f(p1[1])} x2={f(p2[0])} y2={f(p2[1])} className="a-move-edge" strokeWidth="4" strokeLinecap="round" />
+      <line x1={f(p1[0])} y1={f(p1[1])} x2={f(p2[0])} y2={f(p2[1])} className="a-move-line" strokeWidth="2.4" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Cable desde la polea hasta el agarre, con el asa. Va detrás del cuerpo: la mano la sujeta. */
+export function cable(from: V, to: V, kind: HandleKind = 'd'): ReactNode {
+  return (
+    <g>
+      <line x1={f(from[0])} y1={f(from[1])} x2={f(to[0])} y2={f(to[1])} className="a-cable-line" strokeWidth="1.2" strokeLinecap="round" />
+      {handle(to, kind, from)}
+    </g>
+  );
+}
+
+/** Brazo de palanca de una máquina: gira en el eje (pivot) y la persona empuja o tira del extremo. */
+export function lever(pivot: V, end: V, w = 3.2, grip: HandleKind | 'pad' = 'd'): ReactNode {
+  return (
+    <g>
+      <line x1={f(pivot[0])} y1={f(pivot[1])} x2={f(end[0])} y2={f(end[1])} className="a-move-edge" strokeWidth={w + 1.6} strokeLinecap="round" />
+      <line x1={f(pivot[0])} y1={f(pivot[1])} x2={f(end[0])} y2={f(end[1])} className="a-move-line" strokeWidth={w} strokeLinecap="round" />
+      <circle cx={f(pivot[0])} cy={f(pivot[1])} r="2.3" className="a-axis" />
+      {grip === 'pad' ? roller(end) : handle(end, grip, pivot)}
+    </g>
+  );
+}
+
+/** Rodillo acolchado que se mueve con la pierna o el brazo. */
+export function roller(c: V, r = 3.4): ReactNode {
+  return <circle cx={f(c[0])} cy={f(c[1])} r={r} className="a-move" />;
+}
+
+/** Almohadilla móvil (la que empuja el cuerpo). */
+export function movePad(a: V, b: V, w = 5): ReactNode {
+  return (
+    <g>
+      <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} className="a-move-edge" strokeWidth={w + 1.4} strokeLinecap="round" />
+      <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} className="a-move-line" strokeWidth={w} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Guía vertical de la máquina multipower: la barra sube y baja por ella. */
+export function smithRail(x: number): ReactNode {
+  return (
+    <g>
+      <rect x={f(x - 1.4)} y="3" width="2.8" height="82" rx="1" className="a-frame" />
+      <rect x={f(x - 4)} y="2" width="8" height="3" rx="1" className="a-frame" />
+    </g>
+  );
 }
 export function pad(a: V, b: V, w = 6.5): ReactNode {
   return <line x1={f(a[0])} y1={f(a[1])} x2={f(b[0])} y2={f(b[1])} className="a-pad-stroke" strokeWidth={w} strokeLinecap="round" />;
@@ -118,7 +207,8 @@ export function pulleyTower(x: number, py: number, top = 4): ReactNode {
   return (
     <g>
       {post(x, top, 85, 4)}
-      <circle cx={x} cy={py} r="2.8" className="a-dark" />
+      <circle cx={x} cy={py} r="3.6" className="a-pulley" />
+      <circle cx={x} cy={py} r="1.1" className="a-axis" />
     </g>
   );
 }
@@ -126,10 +216,11 @@ export function stack(x: number, y: number, h = 40, w = 12): ReactNode {
   const rows = Math.floor(h / 5);
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx="2" className="a-light" />
+      <rect x={x} y={y} width={w} height={h} rx="2" className="a-stack-frame" />
       {Array.from({ length: rows }, (_, i) => (
-        <rect key={i} x={x + 2} y={y + 2 + i * 5} width={w - 4} height="3" rx="0.8" className="a-mid" />
+        <rect key={i} x={x + 2} y={y + 2 + i * 5} width={w - 4} height="3.6" rx="0.8" className="a-stack-plate" />
       ))}
+      <rect x={x + w / 2 - 0.7} y={y - 6} width="1.4" height={h + 6} className="a-axis" />
     </g>
   );
 }

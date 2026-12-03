@@ -3757,3 +3757,76 @@ input.chip {
   fill: var(--b-jt-far);
   stroke: var(--b-jt-ring-far);
 }
+
+/* Máquinas y poleas: estructura con borde y, en naranja, la parte que mueve la persona */
+:root {
+  --art-steel: #8f99a6;
+  --art-edge: #2f343b;
+  --art-move: #ef7d2d;
+  --art-move-edge: #94430f;
+  --art-cable: #3f4650;
+  --art-stack: #4a515b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --art-steel: #7b8492;
+    --art-edge: #0d0f12;
+    --art-move: #f39a52;
+    --art-move-edge: #4a2208;
+    --art-cable: #c2c8d1;
+    --art-stack: #9aa2ad;
+  }
+}
+:root[data-theme='dark'] {
+  --art-steel: #7b8492;
+  --art-edge: #0d0f12;
+  --art-move: #f39a52;
+  --art-move-edge: #4a2208;
+  --art-cable: #c2c8d1;
+  --art-stack: #9aa2ad;
+}
+.a-frame {
+  fill: var(--art-steel);
+  stroke: var(--art-edge);
+  stroke-width: 0.8;
+}
+.a-frame-line {
+  stroke: var(--art-steel);
+}
+.a-edge-line {
+  stroke: var(--art-edge);
+}
+.a-cable-line {
+  stroke: var(--art-cable);
+}
+.a-pulley {
+  fill: var(--art-steel);
+  stroke: var(--art-edge);
+  stroke-width: 1.2;
+}
+.a-axis {
+  fill: var(--art-edge);
+}
+.a-stack-frame {
+  fill: var(--art-light);
+  stroke: var(--art-edge);
+  stroke-width: 0.8;
+}
+.a-stack-plate {
+  fill: var(--art-stack);
+}
+.a-move {
+  fill: var(--art-move);
+  stroke: var(--art-move-edge);
+  stroke-width: 0.9;
+}
+.a-move-line {
+  stroke: var(--art-move);
+}
+.a-move-edge {
+  stroke: var(--art-move-edge);
+}
+.lg-move {
+  background: var(--art-move);
+  margin-left: 6px;
+}

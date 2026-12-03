@@ -69,7 +69,7 @@ export const QUADS: CatalogEntry[] = [
     'Baja entre las rodillas con el pecho erguido.',
     'Sube empujando el suelo.',
   ], { role: 'main', aka: ['kettlebell goblet squat'] }),
-  x('sentadilla-multipower', 'Sentadilla en multipower', 'cuadriceps', 'gluteos', 'maquina', 'compuesto', W, 'principiante', 'squat', 'squat-back', [
+  x('sentadilla-multipower', 'Sentadilla en multipower', 'cuadriceps', 'gluteos', 'maquina', 'compuesto', W, 'principiante', 'squat', 'squat-smith', [
     'Coloca la barra guiada sobre los trapecios y los pies algo adelantados.',
     'Desbloquea la barra y baja controlando.',
     'Sube empujando el suelo.',
@@ -257,7 +257,7 @@ export const GLUTES: CatalogEntry[] = [
     'Coloca una mancuerna sobre la cadera y sujétala.',
     'Eleva la cadera hasta alinear tronco y muslos.',
   ], { role: 'main' }),
-  x('hip-thrust-maquina', 'Hip thrust en máquina', 'gluteos', 'isquios', 'maquina', 'compuesto', W, 'principiante', 'thrust', 'hip-thrust', [
+  x('hip-thrust-maquina', 'Hip thrust en máquina', 'gluteos', 'isquios', 'maquina', 'compuesto', W, 'principiante', 'thrust', 'hip-thrust-machine', [
     'Ajusta la almohadilla sobre la cadera.',
     'Empuja con los talones elevando la cadera.',
     'Baja controlado.',
@@ -297,7 +297,7 @@ export const GLUTES: CatalogEntry[] = [
     'Baja con el pecho erguido.',
     'Sube apretando los glúteos.',
   ], { role: 'main', aka: ['sumo squat'] }),
-  x('patada-gluteo-maquina', 'Patada de glúteo en máquina', 'gluteos', 'isquios', 'maquina', 'aislamiento', W, 'principiante', 'thrust', 'cable-kickback', [
+  x('patada-gluteo-maquina', 'Patada de glúteo en máquina', 'gluteos', 'isquios', 'maquina', 'aislamiento', W, 'principiante', 'thrust', 'kickback-machine', [
     'Apoya el pecho y una pierna en la máquina.',
     'Empuja la plataforma hacia atrás extendiendo la cadera.',
     'Vuelve despacio.',
@@ -331,7 +331,7 @@ export const CALVES: CatalogEntry[] = [
     'Sube los talones al máximo.',
     'Baja hasta notar estiramiento.',
   ], { role: 'sec' }),
-  x('gemelo-multipower', 'Elevación de gemelos en multipower', 'gemelos', '', 'maquina', 'aislamiento', W, 'principiante', 'calf', 'calf-machine', [
+  x('gemelo-multipower', 'Elevación de gemelos en multipower', 'gemelos', '', 'maquina', 'aislamiento', W, 'principiante', 'calf', 'calf-smith', [
     'Barra guiada sobre los trapecios y puntas sobre un disco o escalón.',
     'Sube los talones al máximo.',
     'Baja hasta notar estiramiento.',

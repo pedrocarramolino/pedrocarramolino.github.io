@@ -2,7 +2,7 @@
 // a las articulaciones y punto cuya trayectoria se marca con una flecha.
 import type { ReactNode } from 'react';
 import { rel, shoulderOf, type FrontPose, type Joints, type Pose, type SidePose, type V } from './rig';
-import { band, barFront, bench, box, dumbbell, kettlebell, line, mat, pad, plate, post, pulleyTower, stack, wall } from './draw';
+import { band, barFront, bench, box, cable, dumbbell, kettlebell, lever, line, mat, movePad, pad, plate, roller, post, pulleyTower, smithRail, stack, wall } from './draw';
 
 export interface Template {
   a: Pose;
@@ -32,7 +32,7 @@ const hip = (j: Joints) => j.hip;
 const neck = (j: Joints) => j.neck;
 const ankle = (j: Joints) => j.an;
 
-type Imp = 'bar' | 'db' | 'machine' | 'kb' | 'band' | 'cable' | 'ez' | 'bw' | 'plate';
+type Imp = 'bar' | 'db' | 'machine' | 'kb' | 'band' | 'cable' | 'ez' | 'bw' | 'plate' | 'smith';
 const held = (imp: Imp, two = true) => (j: Joints) => {
   switch (imp) {
     case 'bar':
@@ -46,7 +46,7 @@ const held = (imp: Imp, two = true) => (j: Joints) => {
     case 'band':
       return { back: band(j.to, j.ha, rel(j.ha, 3, 14)) };
     case 'cable':
-      return { back: line([14, 80], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.2" className="a-dark" /> };
+      return { back: cable([14, 80], j.ha, 'bar') };
     default:
       return {};
   }
@@ -143,7 +143,7 @@ function cableCross(): Template {
         {pulleyTower(112, 10)}
       </>
     ),
-    gear: (j) => ({ back: <>{line([10, 11], j.ha)}{line([110, 11], j.ha2)}</> }),
+    gear: (j) => ({ back: <>{cable([10, 11], j.ha)}{cable([110, 11], j.ha2)}</> }),
     track: hand,
     bulge: 0.15,
   };
@@ -171,7 +171,7 @@ function chestPressMachine(): Template {
         {machineSeat}
       </>
     ),
-    gear: (j) => ({ back: line([28, 14], j.ha, 'a-lever', 3), front: <rect x={j.ha[0] - 1.5} y={j.ha[1] - 5} width="3" height="10" rx="1.5" className="a-dark" /> }),
+    gear: (j) => ({ back: lever([28, 14], j.ha, 3.2, 'd') }),
     track: hand,
     thumb: 'b',
   };
@@ -211,15 +211,21 @@ function pecDeck(reverse: boolean): Template {
       </>
     ),
     gear: (j) => ({
-      front: reverse ? (
+      back: reverse ? (
         <>
-          <circle cx={j.ha[0]} cy={j.ha[1]} r="2.6" className="a-dark" />
-          <circle cx={j.ha2[0]} cy={j.ha2[1]} r="2.6" className="a-dark" />
+          {lever([54, 12], j.ha, 2.6, 'd')}
+          {lever([66, 12], j.ha2, 2.6, 'd')}
         </>
       ) : (
         <>
-          {pad(j.el, j.ha, 4.5)}
-          {pad(j.el2, j.ha2, 4.5)}
+          {lever([54, 12], j.el, 2.6, 'none')}
+          {lever([66, 12], j.el2, 2.6, 'none')}
+        </>
+      ),
+      front: reverse ? undefined : (
+        <>
+          {movePad(j.el, j.ha, 4.5)}
+          {movePad(j.el2, j.ha2, 4.5)}
         </>
       ),
     }),
@@ -247,7 +253,7 @@ function dip(variant: 'bw' | 'weighted' | 'assisted'): Template {
         {variant === 'assisted' && (
           <>
             {post(36, 66)}
-            {pad([30, 66], [52, 66], 5)}
+            {movePad([30, 66], [52, 66], 5)}
           </>
         )}
       </>
@@ -301,19 +307,19 @@ function ohpSeat(imp: Imp): Template {
           {pad([46, 70], [46, 34])}
         </>
       ),
-    gear: imp === 'machine' ? (j) => ({ back: line([42, 12], j.ha, 'a-lever', 3), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.6" className="a-dark" /> }) : held(imp),
+    gear: imp === 'machine' ? (j) => ({ back: lever([42, 12], j.ha, 3.2, 'd') }) : imp === 'smith' ? (j) => ({ back: smithRail(j.ha[0]), front: plate(j.ha, 7) }) : held(imp),
     track: hand,
     scale: 0.9,
   };
 }
 
-function lateralRaise(cable: boolean, withBand = false): Template {
-  if (cable)
+function lateralRaise(withCable: boolean, withBand = false): Template {
+  if (withCable)
     return {
       a: standF({ armR: { to: [64, 54] }, armL: { to: [47, 52] } }),
       b: standF({ armR: { to: [92, 30] }, armL: { to: [47, 52] } }),
       scene: pulleyTower(16, 80),
-      gear: (j) => ({ back: line([18, 80], j.ha2) }),
+      gear: (j) => ({ back: cable([18, 80], j.ha2) }),
       track: (j) => j.ha2,
     };
   return {
@@ -336,14 +342,14 @@ function frontRaise(withPlate = false): Template {
   };
 }
 
-function rearFly(cable = false): Template {
+function rearFly(withCable = false): Template {
   const h: V = [52, 50];
   const s = shoulderOf(h, 105);
   return {
     a: { hip: h, torso: 105, arm: { to: rel(s, 1, 26) }, leg: { to: [58, 84] } },
     b: { hip: h, torso: 105, arm: { pts: [rel(s, -3, 6), rel(s, -1, -2)] }, arm2: { pts: [rel(s, -3, 6), rel(s, -1, -2)] }, leg: { to: [58, 84] } },
-    scene: cable ? pulleyTower(106, 56) : undefined,
-    gear: cable ? (j) => ({ back: line([104, 56], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.2" className="a-dark" /> }) : (j) => ({ front: dumbbell(j.ha, 4.4, { from: j.el, grip: 'near' }) }),
+    scene: withCable ? pulleyTower(106, 56) : undefined,
+    gear: withCable ? (j) => ({ back: cable([104, 56], j.ha) }) : (j) => ({ front: dumbbell(j.ha, 4.4, { from: j.el, grip: 'near' }) }),
     track: hand,
   };
 }
@@ -369,7 +375,7 @@ function facePull(): Template {
     a: stand({ arm: { to: rel(s, 26, -2) } }),
     b: stand({ arm: { pts: [rel(s, -10, -6), rel(s, 2, -12)] } }),
     scene: pulleyTower(104, 20),
-    gear: (j) => ({ back: line([102, 20], j.ha) }),
+    gear: (j) => ({ back: cable([102, 20], j.ha, 'rope') }),
     track: hand,
   };
 }
@@ -430,10 +436,10 @@ function pullup(variant: 'bw' | 'weighted' | 'assisted'): Template {
         {post(34, 6)}
         {post(88, 6)}
         <rect x="30" y="5.5" width="62" height="3" rx="1.5" className="a-metal" />
-        {variant === 'assisted' && pad([44, 78], [68, 78], 5)}
+
       </>
     ),
-    gear: variant === 'weighted' ? (j) => ({ front: <>{line(j.hip, rel(j.hip, 1, 12), 'a-chain', 1.4)}{plate(rel(j.hip, 1, 17), 6)}</> }) : undefined,
+    gear: variant === 'weighted' ? (j) => ({ front: <>{line(j.hip, rel(j.hip, 1, 12), 'a-chain', 1.4)}{plate(rel(j.hip, 1, 17), 6)}</> }) : variant === 'assisted' ? (j) => ({ front: movePad(rel(j.kn, -10, 3), rel(j.kn, 8, 3), 4.5) }) : undefined,
     track: neck,
     thumb: 'b',
     scale: 0.92,
@@ -450,14 +456,14 @@ function latPulldown(): Template {
       <>
         {post(22, 4)}
         <rect x="20" y="3" width="44" height="4" rx="2" className="a-frame" />
-        <circle cx="58" cy="7" r="2.6" className="a-dark" />
+        <circle cx="58" cy="7" r="3.4" className="a-pulley" />
         {stack(8, 28, 40)}
         {pad([44, 72], [66, 72])}
         {post(54, 72)}
         {pad([64, 58], [74, 58], 5)}
       </>
     ),
-    gear: (j) => ({ back: line([58, 8], j.ha), front: <line x1={j.ha[0] - 6} y1={j.ha[1] - 1} x2={j.ha[0] + 6} y2={j.ha[1] + 1} className="a-metal-line" strokeWidth="2.4" strokeLinecap="round" /> }),
+    gear: (j) => ({ back: cable([58, 8], j.ha, 'bar') }),
     track: hand,
   };
 }
@@ -501,7 +507,7 @@ function cableRow(): Template {
         {pulleyTower(108, 72, 30)}
       </>
     ),
-    gear: (j) => ({ back: line([106, 72], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" /> }),
+    gear: (j) => ({ back: cable([106, 72], j.ha) }),
     track: hand,
   };
 }
@@ -521,7 +527,7 @@ function machineRow(): Template {
         {stack(104, 30, 40, 10)}
       </>
     ),
-    gear: (j) => ({ back: line([98, 14], j.ha, 'a-lever', 3), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.6" className="a-dark" /> }),
+    gear: (j) => ({ back: lever([98, 14], j.ha, 3.2, 'd') }),
     track: hand,
   };
 }
@@ -545,7 +551,7 @@ function pulloverCable(): Template {
     a: { hip: h, torso: 160, arm: { to: rel(s, 24, -12) }, leg: { to: [56, 84] } },
     b: { hip: h, torso: 160, arm: { to: rel(s, 4, 26) }, leg: { to: [56, 84] } },
     scene: pulleyTower(106, 6),
-    gear: (j) => ({ back: line([104, 6], j.ha) }),
+    gear: (j) => ({ back: cable([104, 6], j.ha, 'bar') }),
     track: hand,
     bulge: -0.25,
   };
@@ -581,7 +587,7 @@ function curlStand(imp: Imp): Template {
   const s = shoulderOf(HIP, 180);
   const gear: Template['gear'] =
     imp === 'cable'
-      ? (j) => ({ back: line([96, 82], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" /> })
+      ? (j) => ({ back: cable([96, 82], j.ha, 'bar') })
       : imp === 'band'
         ? (j) => ({ back: band(j.to, j.ha, rel(j.ha, 4, 16)) })
         : held(imp);
@@ -657,8 +663,7 @@ function pushdown(rope: boolean, withBand = false): Template {
     b: { hip: h, torso: 174, arm: { pts: [rel(s, 1, 14), rel(s, 6, 26)] }, leg: { to: [58, 84] } },
     scene: withBand ? post(90, 4) : pulleyTower(90, 6),
     gear: (j) => ({
-      back: withBand ? band([88, 8], j.ha) : line([88, 7], j.ha),
-      front: rope ? <path d={`M${j.ha[0]} ${j.ha[1]} l-2 5 M${j.ha[0]} ${j.ha[1]} l2 5`} className="a-rope" strokeWidth="2" strokeLinecap="round" /> : <circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" />,
+      back: withBand ? band([88, 8], j.ha) : cable([88, 7], j.ha, rope ? 'rope' : 'bar'),
     }),
     track: hand,
     bulge: -0.2,
@@ -679,7 +684,7 @@ function overheadExt(imp: Imp = 'db'): Template {
         {pad([46, 70], [46, 40])}
       </>
     ),
-    gear: (j) => ({ front: imp === 'kb' ? kettlebell(rel(j.ha, 0, -3), 5) : imp === 'cable' ? <>{line([98, 84], j.ha)}<circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" /></> : dumbbell(j.ha, 4.8, { axis: 90, grip: 'near' }) }),
+    gear: (j) => ({ front: imp === 'kb' ? kettlebell(rel(j.ha, 0, -3), 5) : imp === 'cable' ? cable([98, 84], j.ha, 'rope') : dumbbell(j.ha, 4.8, { axis: 90, grip: 'near' }) }),
     track: hand,
     scale: 0.9,
   };
@@ -758,7 +763,7 @@ function hack(): Template {
         {pad([66, 86], [80, 78], 5)}
       </>
     ),
-    gear: (j) => ({ back: pad(rel(j.shL, -6, 2), rel(j.hip, -6, 2), 6), front: <rect x={j.shL[0] - 1} y={j.shL[1] - 4} width="7" height="5" rx="2" className="a-pad" /> }),
+    gear: (j) => ({ back: pad(rel(j.shL, -6, 2), rel(j.hip, -6, 2), 6), front: movePad(rel(j.shL, -1, -2), rel(j.shL, 5, -2), 4.5) }),
     track: hip,
   };
 }
@@ -776,7 +781,7 @@ function legPress(calf = false): Template {
         {pad([40, 79], [58, 79], 6)}
       </>
     ),
-    gear: (j) => ({ front: <g transform={`rotate(-34 ${j.to[0]} ${j.to[1]})`}><rect x={j.to[0] - 2} y={j.to[1] - 13} width="6" height="22" rx="2" className="a-dark" /></g> }),
+    gear: (j) => ({ front: <g transform={`rotate(-34 ${j.to[0]} ${j.to[1]})`}><rect x={j.to[0] - 2} y={j.to[1] - 13} width="6" height="22" rx="2" className="a-move" /></g> }),
     track: calf ? (j) => j.to : ankle,
   };
 }
@@ -791,10 +796,9 @@ function legExtension(): Template {
         {post(48, 68)}
         {pad([36, 68], [64, 68])}
         {pad([36, 66], [33, 32])}
-        <circle cx="64" cy="62" r="3" className="a-dark" />
       </>
     ),
-    gear: (j) => ({ front: <circle cx={j.an[0] + 2} cy={j.an[1]} r="3.4" className="a-pad" /> }),
+    gear: (j) => ({ front: lever([65, 63], [j.an[0] + 2, j.an[1]], 2.4, 'pad') }),
     track: ankle,
     bulge: -0.2,
   };
@@ -855,8 +859,8 @@ function thighMachine(adduct: boolean): Template {
     gear: (j) => ({
       front: (
         <>
-          <rect x={j.kn[0] + (adduct ? 1 : -6)} y={j.kn[1] - 4} width="5" height="10" rx="2" className="a-pad" />
-          <rect x={j.kn2[0] + (adduct ? -6 : 1)} y={j.kn2[1] - 4} width="5" height="10" rx="2" className="a-pad" />
+          <rect x={j.kn[0] + (adduct ? 1 : -6)} y={j.kn[1] - 4} width="5" height="10" rx="2" className="a-move" />
+          <rect x={j.kn2[0] + (adduct ? -6 : 1)} y={j.kn2[1] - 4} width="5" height="10" rx="2" className="a-move" />
         </>
       ),
     }),
@@ -877,7 +881,7 @@ function legCurlLying(): Template {
         {pad([16, 66], [90, 66])}
       </>
     ),
-    gear: (j) => ({ front: <circle cx={j.an[0]} cy={j.an[1] - 3} r="3.4" className="a-pad" /> }),
+    gear: (j) => ({ front: lever(rel(j.kn, 0, -1), [j.an[0], j.an[1] - 3.5], 2.2, 'pad') }),
     track: ankle,
     bulge: 0.2,
   };
@@ -896,7 +900,7 @@ function legCurlSeated(): Template {
         {pad([56, 56], [66, 56], 5)}
       </>
     ),
-    gear: (j) => ({ front: <circle cx={j.an[0]} cy={j.an[1] + 3} r="3.4" className="a-pad" /> }),
+    gear: (j) => ({ front: lever([65, 63], [j.an[0], j.an[1] + 3], 2.4, 'pad') }),
     track: ankle,
     bulge: 0.2,
   };
@@ -941,7 +945,7 @@ function cableKickback(): Template {
     a: { hip: [56, 49], torso: 168, arm: { to: [82, 40] }, leg: { to: [60, 84] }, leg2: { to: [56, 84] } },
     b: { hip: [56, 49], torso: 160, arm: { to: [82, 40] }, leg: { to: [30, 74] }, leg2: { to: [56, 84] } },
     scene: pulleyTower(90, 80),
-    gear: (j) => ({ back: line([88, 80], j.an) }),
+    gear: (j) => ({ back: cable([88, 80], j.an, 'strap') }),
     track: ankle,
   };
 }
@@ -967,7 +971,7 @@ function calfRaise(kind: 'machine' | 'seated' | 'single'): Template {
           <rect x="60" y="80" width="12" height="5" rx="1" className="a-light-frame" />
         </>
       ),
-      gear: (j) => ({ front: pad(rel(j.kn, -2, -3), rel(j.kn, 10, -3), 5) }),
+      gear: (j) => ({ front: movePad(rel(j.kn, -2, -3), rel(j.kn, 10, -3), 5) }),
       track: (j) => j.kn,
     };
   }
@@ -981,7 +985,7 @@ function calfRaise(kind: 'machine' | 'seated' | 'single'): Template {
         {single ? wall(84) : post(40, 6)}
       </>
     ),
-    gear: single ? undefined : (j) => ({ front: <rect x={j.shL[0] - 6} y={j.shL[1] - 5} width="12" height="5" rx="2" className="a-pad" /> }),
+    gear: single ? undefined : (j) => ({ back: line([40, j.shL[1] - 3], [j.shL[0] - 4, j.shL[1] - 3], 'a-frame-line', 2.4), front: movePad(rel(j.shL, -5, -3), rel(j.shL, 5, -3), 4.5) }),
     track: (j) => j.head,
     scale: single ? 1 : 0.95,
   };
@@ -1026,7 +1030,7 @@ function cableCrunch(): Template {
     a: { hip: [50, 66], torso: 160, arm: { pts: [[62, 42], [64, 34]] }, leg: kneel, foot: 200 },
     b: { hip: [52, 64], torso: 112, arm: { pts: [[74, 62], [76, 54]] }, leg: kneel, foot: 200, arch: 5 },
     scene: pulleyTower(96, 6),
-    gear: (j) => ({ back: line([94, 7], j.ha) }),
+    gear: (j) => ({ back: cable([94, 7], j.ha, 'rope') }),
     track: neck,
   };
 }
@@ -1076,7 +1080,7 @@ function pallof(): Template {
     a: stand({ arm: { to: rel(s, 6, 10), bend: -1 }, leg: { to: [66, 84] }, leg2: { to: [54, 84] } }),
     b: stand({ arm: { to: rel(s, 26, 6) }, leg: { to: [66, 84] }, leg2: { to: [54, 84] } }),
     scene: pulleyTower(16, 34),
-    gear: (j) => ({ back: line([18, 34], j.ha), front: <circle cx={j.ha[0]} cy={j.ha[1]} r="2.4" className="a-dark" /> }),
+    gear: (j) => ({ back: cable([18, 34], j.ha) }),
     track: hand,
   };
 }
@@ -1581,7 +1585,7 @@ function woodchop(): Template {
     a: standF({ armL: { to: [78, 12] }, armR: { to: [82, 12] }, legL: { to: [50, 84] }, legR: { to: [70, 84] } }),
     b: standF({ torso: 190, armL: { to: [44, 54] }, armR: { to: [47, 55] }, legL: { to: [50, 84] }, legR: { to: [70, 84] } }),
     scene: pulleyTower(104, 8),
-    gear: (j) => ({ back: line([102, 9], j.ha2), front: <circle cx={j.ha2[0]} cy={j.ha2[1]} r="2.4" className="a-dark" /> }),
+    gear: (j) => ({ back: cable([102, 9], j.ha2) }),
     track: (j) => j.ha2,
   };
 }
@@ -1795,6 +1799,192 @@ function pullThrough(): Template {
 }
 
 /** Plantillas por identificador estable. */
+// ---------- Máquinas y poleas: variantes específicas ----------
+/** Multipower: la misma postura con barra, guiada por un raíl vertical. */
+function smith(base: Template, barAt: (j: Joints) => V = (j) => j.ha, r = 9): Template {
+  return { ...base, gear: (j) => ({ back: smithRail(barAt(j)[0]), front: plate(barAt(j), r) }) };
+}
+
+function calfSmith(): Template {
+  const arm = (h: V): SidePose['arm'] => {
+    const s = shoulderOf(h, 180);
+    return { pts: [rel(s, -6, 10), rel(s, -1, -1)] };
+  };
+  return {
+    a: { hip: [58, 46], torso: 180, arm: arm([58, 46]), leg: { to: [58, 80] }, foot: 108 },
+    b: { hip: [58, 40], torso: 180, arm: arm([58, 40]), leg: { to: [58, 74] }, foot: 50 },
+    scene: <rect x="58" y="80" width="14" height="5" rx="1" className="a-light-frame" />,
+    gear: (j) => ({ back: smithRail(j.ha[0]), front: plate(rel(j.ha, 0, -2)) }),
+    track: (j) => j.head,
+    scale: 0.95,
+  };
+}
+
+/** Lado exterior del brazo (vista frontal): izquierda o derecha de la imagen. */
+function outerPad(sh: V, el: V, side: 1 | -1): ReactNode {
+  const l = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1;
+  const u: V = [(el[0] - sh[0]) / l, (el[1] - sh[1]) / l];
+  const n: V = side < 0 ? [-u[1], u[0]] : [u[1], -u[0]];
+  const a: V = [sh[0] + (el[0] - sh[0]) * 0.45 + n[0] * 2.6, sh[1] + (el[1] - sh[1]) * 0.45 + n[1] * 2.6];
+  const b: V = [el[0] + n[0] * 2.6, el[1] + n[1] * 2.6];
+  return movePad(a, b, 4);
+}
+
+function lateralMachine(): Template {
+  return {
+    a: seatedF({ armL: { pts: [[48, 47], [51, 49]] }, armR: { pts: [[72, 47], [69, 49]] } }),
+    b: seatedF({ armL: { pts: [[37, 33], [38, 38]] }, armR: { pts: [[83, 33], [82, 38]] } }),
+    scene: (
+      <>
+        {frontSeat}
+        {post(60, 10, 18, 3)}
+      </>
+    ),
+    gear: (j) => ({ front: <>{outerPad(j.shL, j.el, -1)}{outerPad(j.shR, j.el2, 1)}</> }),
+    track: (j) => j.el,
+  };
+}
+
+function uprightRowCable(): Template {
+  return { ...uprightRow('bw'), scene: pulleyTower(80, 80, 66), gear: (j) => ({ back: cable([78, 80], j.ha, 'bar') }) };
+}
+
+function preacherMachine(): Template {
+  return { ...preacher('bw'), gear: (j) => ({ back: lever(j.el, j.ha, 2.6, 'd') }) };
+}
+
+function preacherCable(): Template {
+  const base = preacher('bw');
+  return {
+    ...base,
+    scene: (
+      <>
+        {base.scene}
+        {pulleyTower(92, 80, 60)}
+      </>
+    ),
+    gear: (j) => ({ back: cable([90, 80], j.ha, 'bar') }),
+  };
+}
+
+function skullCrusherCable(): Template {
+  const base = skullCrusher('bw');
+  return {
+    ...base,
+    scene: (
+      <>
+        {base.scene}
+        {pulleyTower(10, 70, 56)}
+      </>
+    ),
+    gear: (j) => ({ back: cable([12, 70], j.ha, 'bar') }),
+  };
+}
+
+function wristCurlCable(): Template {
+  const base = wristCurl('bw');
+  return {
+    ...base,
+    scene: (
+      <>
+        {base.scene}
+        {pulleyTower(78, 82, 72)}
+      </>
+    ),
+    gear: (j) => ({ back: cable([76, 82], j.ha, 'bar') }),
+  };
+}
+
+function rdlCable(): Template {
+  return { ...rdl('bw'), scene: pulleyTower(88, 80, 64), gear: (j) => ({ back: cable([86, 80], j.ha, 'bar') }) };
+}
+
+function frontRaiseCable(): Template {
+  return { ...frontRaise(), scene: pulleyTower(36, 80, 64), gear: (j) => ({ back: cable([38, 80], j.ha, 'd') }) };
+}
+
+function shrugMachine(): Template {
+  return {
+    ...shrug(),
+    scene: (
+      <>
+        {post(84, 56)}
+        {stack(90, 30, 40, 10)}
+      </>
+    ),
+    gear: (j) => ({ back: lever([84, 58], rel(j.ha, 1, 0), 3, 'd') }),
+  };
+}
+
+function hipThrustMachine(): Template {
+  return {
+    ...hipThrust('bw'),
+    scene: (
+      <>
+        {bench(10, 36, 62)}
+        {post(92, 66)}
+      </>
+    ),
+    gear: (j) => ({ back: lever([92, 68], rel(j.hip, 4, -5), 2.6, 'none'), front: movePad(rel(j.hip, -5, -5), rel(j.hip, 7, -5), 4.5) }),
+  };
+}
+
+function kickbackMachine(): Template {
+  const base = cableKickback();
+  return {
+    ...base,
+    scene: (
+      <>
+        {post(86, 34)}
+        {pad([76, 34], [80, 50], 5)}
+        {post(62, 58, 85, 3)}
+      </>
+    ),
+    gear: (j) => ({ back: lever([62, 60], rel(j.an, -1, 2), 2.6, 'pad') }),
+  };
+}
+
+function legCurlStanding(): Template {
+  const pivot: V = [60, 67];
+  return {
+    a: stand({ arm: { to: [80, 40] }, leg: { to: [60, 84] }, leg2: { to: [60, 84] } }),
+    b: stand({ arm: { to: [80, 40] }, leg: { pts: [[60, 67], [45, 61]] }, leg2: { to: [60, 84] } }),
+    scene: (
+      <>
+        {post(84, 30)}
+        {pad([72, 46], [72, 60], 5)}
+      </>
+    ),
+    gear: (j) => ({ back: lever(pivot, rel(j.an, -1.5, -1), 2.4, 'none'), front: roller(rel(j.an, -2.5, -1)) }),
+    track: ankle,
+    bulge: -0.25,
+  };
+}
+
+function crunchMachine(): Template {
+  const hold = (t: number): SidePose['arm'] => {
+    const s = shoulderOf(SEAT_HIP, t);
+    return { pts: [rel(s, 7, 6), rel(s, 6, -4)] };
+  };
+  return {
+    a: seated({ torso: 184, arm: hold(184) }),
+    b: seated({ torso: 150, arm: hold(150), arch: 4 }),
+    scene: machineSeat,
+    gear: (j) => ({ back: lever([40, 14], j.ha, 3, 'd') }),
+    track: neck,
+  };
+}
+
+function abductCable(): Template {
+  return {
+    a: standF({ armL: { to: [34, 40] }, legR: { to: [65, 84] } }),
+    b: standF({ armL: { to: [34, 40] }, legR: { to: [86, 77] } }),
+    scene: pulleyTower(30, 80, 30),
+    gear: (j) => ({ back: cable([32, 80], j.an2, 'strap') }),
+    track: (j) => j.an2,
+  };
+}
+
 export const TEMPLATES = {
   'bench-bar': () => benchPress('flat', 'bar'),
   'bench-db': () => benchPress('flat', 'db'),
@@ -1997,6 +2187,27 @@ export const TEMPLATES = {
   'pull-through': pullThrough,
   'ohp-seat-bar': () => ohpSeat('bar'),
   'decline-db': () => benchPress('decline', 'db'),
+  // Máquinas y poleas
+  'bench-smith': () => smith(benchPress('flat', 'bw')),
+  'incline-smith': () => smith(benchPress('incline', 'bw')),
+  'squat-smith': () => smith(squat('back'), (j) => rel(j.ha, 0, -2)),
+  'lunge-smith': () => smith(lunge('bar'), (j) => rel(j.ha, 0, -2)),
+  'calf-smith': calfSmith,
+  'ohp-smith': () => ohpSeat('smith'),
+  'lateral-machine': lateralMachine,
+  'upright-row-cable': uprightRowCable,
+  'curl-preacher-machine': preacherMachine,
+  'curl-preacher-cable': preacherCable,
+  'skullcrusher-cable': skullCrusherCable,
+  'wrist-curl-cable': wristCurlCable,
+  'rdl-cable': rdlCable,
+  'front-raise-cable': frontRaiseCable,
+  'shrug-machine': shrugMachine,
+  'hip-thrust-machine': hipThrustMachine,
+  'kickback-machine': kickbackMachine,
+  'leg-curl-standing': legCurlStanding,
+  'crunch-machine': crunchMachine,
+  'abduct-cable': abductCable,
 } satisfies Record<string, () => Template>;
 
 export type TemplateKey = keyof typeof TEMPLATES;
