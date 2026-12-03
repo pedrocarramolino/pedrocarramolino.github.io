@@ -23,9 +23,10 @@ function along(a: V, b: V, t: number): V {
 }
 
 /** Resalta el músculo principal en azul sobre los segmentos correspondientes. */
-function Highlight({ j, m, far, arch }: { j: Joints; m: MuscleGroup | undefined; far: boolean; arch: number }) {
+function Highlight({ j, m, far, arch, soft }: { j: Joints; m: MuscleGroup | undefined; far: boolean; arch: number; soft?: boolean }) {
   if (!m) return null;
-  const cls = far ? 'fig-hl fig-hl-far' : 'fig-hl';
+  const base = soft ? 'fig-hl2' : 'fig-hl';
+  const cls = far ? `${base} fig-hl-far` : base;
   const arm = far ? { sh: j.front ? j.shR : j.shR, el: j.el2, ha: j.ha2 } : { sh: j.shL, el: j.el, ha: j.ha };
   const leg = far ? { hip: j.hipR, kn: j.kn2, an: j.an2 } : { hip: j.hipL, kn: j.kn, an: j.an };
   const torsoDir = angleOf(j.hip, j.neck);
@@ -48,11 +49,11 @@ function Highlight({ j, m, far, arch }: { j: Joints; m: MuscleGroup | undefined;
     case 'gemelos':
       return <Seg a={along(leg.kn, leg.an, 0.12)} b={along(leg.kn, leg.an, 0.62)} w={4} cls={cls} />;
     case 'hombros':
-      return <circle cx={f(arm.sh[0])} cy={f(arm.sh[1])} r={3.8} className={cls.replace('fig-hl', 'fig-hl-fill')} />;
+      return <circle cx={f(arm.sh[0])} cy={f(arm.sh[1])} r={3.8} className={`${base}-fill${far ? ' fig-hl-far' : ''}`} />;
     case 'gluteos': {
       if (far) return null;
       const c = j.front ? j.hip : add(j.hip, dir(torsoDir + 90), 2.6);
-      return <circle cx={f(c[0])} cy={f(c[1])} r={4.4} className="fig-hl-fill" />;
+      return <circle cx={f(c[0])} cy={f(c[1])} r={4.4} className={`${base}-fill`} />;
     }
     default:
       if (far) return null;
@@ -77,14 +78,60 @@ function Highlight({ j, m, far, arch }: { j: Joints; m: MuscleGroup | undefined;
 
 export interface FigureOpts {
   muscle?: MuscleGroup;
+  /** Músculos secundarios: se resaltan en un azul más claro. */
+  secondary?: MuscleGroup[];
   arch?: number;
   ghost?: boolean;
 }
 
+const LIMB_MUSCLES: MuscleGroup[] = ['biceps', 'triceps', 'antebrazos', 'hombros', 'cuadriceps', 'isquios', 'gemelos'];
+
+/** Secundarios en azul claro (debajo del principal). */
+function SecondaryHighlights({ j, list, primary, arch }: { j: Joints; list: MuscleGroup[]; primary?: MuscleGroup; arch: number }) {
+  const ms = list.filter((m) => m !== primary);
+  if (!ms.length) return null;
+  return (
+    <g>
+      {ms.map((m) => (
+        <g key={m}>
+          <Highlight j={j} m={m} far={false} arch={arch} soft />
+          {LIMB_MUSCLES.includes(m) && <Highlight j={j} m={m} far arch={arch} soft />}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Cara: hacia dónde mira la persona (nariz y ojo de perfil, ojos de frente). */
+function Face({ j }: { j: Joints }) {
+  if (j.front) {
+    return (
+      <g className="fig-eye">
+        <circle cx={f(j.head[0] - 2)} cy={f(j.head[1] - 0.6)} r={0.9} />
+        <circle cx={f(j.head[0] + 2)} cy={f(j.head[1] - 0.6)} r={0.9} />
+      </g>
+    );
+  }
+  const hd = angleOf(j.neck, j.head);
+  const front = dir(hd - 90);
+  const up = dir(hd);
+  const nose = add(j.head, front, 5.4);
+  const eye = add(add(j.head, front, 2.7), up, 1.2);
+  return (
+    <g>
+      <circle cx={f(nose[0])} cy={f(nose[1])} r={1.6} className="fig-fill" />
+      <circle cx={f(eye[0])} cy={f(eye[1])} r={1} className="fig-eye" />
+    </g>
+  );
+}
+
+const Hand = ({ p, cls }: { p: V; cls: string }) => <circle cx={f(p[0])} cy={f(p[1])} r={2.5} className={cls} />;
+
 /** Figura humana a partir de las articulaciones. */
-export function Figure({ j, muscle, arch = 0, ghost }: { j: Joints } & FigureOpts) {
+export function Figure({ j, muscle, secondary = [], arch = 0, ghost }: { j: Joints } & FigureOpts) {
   const cls = ghost ? 'fig-ghost' : 'fig';
   const far = ghost ? 'fig-ghost' : 'fig-far';
+  const soft = !ghost && secondary.length > 0 ? <SecondaryHighlights j={j} list={secondary} primary={muscle} arch={j.front ? 0 : arch} /> : null;
   if (j.front) {
     const torso = `M${pt(j.shL)} L${pt(j.shR)} L${pt(add(j.hipR, [0, 0]))} L${pt(j.hipL)} Z`;
     return (
@@ -101,10 +148,14 @@ export function Figure({ j, muscle, arch = 0, ghost }: { j: Joints } & FigureOpt
         {!ghost && (muscle === 'pecho' || muscle === 'abdominales' || muscle === 'espalda' || muscle === 'gluteos') && <Highlight j={j} m={muscle} far={false} arch={0} />}
         <Seg a={j.neck} b={j.head} w={3.4} cls={cls} />
         <circle cx={f(j.head[0])} cy={f(j.head[1])} r={5.6} className={`${cls}-fill`} />
+        {!ghost && <Face j={j} />}
         <Seg a={j.shL} b={j.el} w={5} cls={cls} />
         <Seg a={j.el} b={j.ha} w={4.4} cls={cls} />
         <Seg a={j.shR} b={j.el2} w={5} cls={cls} />
         <Seg a={j.el2} b={j.ha2} w={4.4} cls={cls} />
+        <Hand p={j.ha} cls={`${cls}-fill`} />
+        <Hand p={j.ha2} cls={`${cls}-fill`} />
+        {soft}
         {!ghost && (muscle === 'biceps' || muscle === 'triceps' || muscle === 'antebrazos' || muscle === 'hombros') && (
           <>
             <Highlight j={j} m={muscle} far={false} arch={0} />
@@ -122,16 +173,20 @@ export function Figure({ j, muscle, arch = 0, ghost }: { j: Joints } & FigureOpt
       <Seg a={j.kn2} b={j.an2} w={5.4} cls={far} />
       <Seg a={j.an2} b={j.to2} w={4} cls={far} />
       {!ghost && <Highlight j={j} m={muscle === 'pecho' || muscle === 'espalda' || muscle === 'abdominales' || muscle === 'gluteos' ? undefined : muscle} far arch={arch} />}
+      <Hand p={j.ha2} cls={ghost ? 'fig-ghost-fill' : 'fig-far-fill'} />
       <path d={torsoPath(j.hip, j.neck, arch)} className={cls} strokeWidth={10} strokeLinecap="round" fill="none" />
+      {soft}
       {!ghost && <Highlight j={j} m={muscle === 'pecho' || muscle === 'espalda' || muscle === 'abdominales' || muscle === 'gluteos' ? muscle : undefined} far={false} arch={arch} />}
       <Seg a={j.neck} b={j.head} w={3.4} cls={cls} />
       <circle cx={f(j.head[0])} cy={f(j.head[1])} r={5.6} className={`${cls}-fill`} />
+      {!ghost && <Face j={j} />}
       <Seg a={j.hip} b={j.kn} w={6} cls={cls} />
       <Seg a={j.kn} b={j.an} w={5.4} cls={cls} />
       <Seg a={j.an} b={j.to} w={4} cls={cls} />
       {!ghost && (muscle === 'cuadriceps' || muscle === 'isquios' || muscle === 'gemelos') && <Highlight j={j} m={muscle} far={false} arch={arch} />}
       <Seg a={j.shL} b={j.el} w={5} cls={cls} />
       <Seg a={j.el} b={j.ha} w={4.4} cls={cls} />
+      <Hand p={j.ha} cls={`${cls}-fill`} />
       {!ghost && (muscle === 'biceps' || muscle === 'triceps' || muscle === 'antebrazos' || muscle === 'hombros') && <Highlight j={j} m={muscle} far={false} arch={arch} />}
     </g>
   );

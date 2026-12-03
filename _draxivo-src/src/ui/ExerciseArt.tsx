@@ -1,14 +1,14 @@
 // Ilustraciones de ejercicios: figura humana articulada con el material, el músculo principal
 // resaltado y la trayectoria del movimiento. Cada ejercicio tiene una plantilla asignada por
 // identificador; los ejercicios personalizados usan una plantilla según músculo y material.
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import type { Equipment, MovementType, MuscleGroup } from '../db/types';
 import { mix, resolve, type Joints } from './figures/rig';
 import { Figure, arrow, floorLine } from './figures/draw';
 import { TEMPLATES, type Template, type TemplateKey } from './figures/templates';
 import { catalogEntry } from '../data/catalog';
 
-type ArtExercise = { id: string; equipment: Equipment; movement: MovementType; primaryMuscle: MuscleGroup };
+type ArtExercise = { id: string; equipment: Equipment; movement: MovementType; primaryMuscle: MuscleGroup; secondaryMuscles?: MuscleGroup[] };
 
 const FALLBACK: Partial<Record<MuscleGroup, Partial<Record<Equipment, TemplateKey>> & { default: TemplateKey }>> = {
   pecho: { barra: 'bench-bar', mancuernas: 'bench-db', maquina: 'chest-press-machine', polea: 'cable-cross', banda: 'band-press', kettlebell: 'bench-kb', default: 'pushup' },
@@ -95,7 +95,7 @@ function getResolved(key: TemplateKey): Resolved {
   return r;
 }
 
-function Scene({ r, j, muscle, ghost, showArrow, arrowWidth }: { r: Resolved; j: Joints; muscle?: MuscleGroup; ghost?: Joints | null; showArrow: boolean; arrowWidth: number }) {
+function Scene({ r, j, muscle, secondary, ghost, showArrow, arrowWidth, children }: { r: Resolved; j: Joints; muscle?: MuscleGroup; secondary?: MuscleGroup[]; ghost?: Joints | null; showArrow: boolean; arrowWidth: number; children?: ReactNode }) {
   const { t } = r;
   const g = t.gear?.(j) ?? {};
   const gGhost = ghost ? (t.gear?.(ghost) ?? {}) : {};
@@ -112,9 +112,10 @@ function Scene({ r, j, muscle, ghost, showArrow, arrowWidth }: { r: Resolved; j:
         </g>
       )}
       {g.back}
-      <Figure j={j} muscle={muscle} arch={j.arch} />
+      <Figure j={j} muscle={muscle} secondary={secondary} arch={j.arch} />
       {g.front}
       {showArrow && t.track && arrow(t.track(r.a), t.track(r.b), t.bulge ?? 0.18, arrowWidth)}
+      {children}
     </g>
   );
 }
@@ -150,9 +151,9 @@ export const ExerciseArt = memo(function ExerciseArt({
   const other = which === 'a' ? r.b : r.a;
   const content =
     mode === 'animated' ? (
-      <Animated r={r} muscle={exercise?.primaryMuscle} />
+      <Animated r={r} muscle={exercise?.primaryMuscle} secondary={fill ? exercise?.secondaryMuscles : undefined} />
     ) : (
-      <Scene r={r} j={j} muscle={exercise?.primaryMuscle} ghost={!small && !pose ? other : null} showArrow={!pose} arrowWidth={small ? 3 : 1.8} />
+      <Scene r={r} j={j} muscle={exercise?.primaryMuscle} secondary={small ? undefined : exercise?.secondaryMuscles} ghost={!small && !pose ? other : null} showArrow={!pose} arrowWidth={small ? 3 : 1.8} />
     );
   return (
     <span className={`exercise-art ${fill ? 'art-hero' : ''} ${className ?? ''}`} style={fill ? undefined : { width: size, height: size * 0.75 }} data-template={key}>
@@ -163,7 +164,7 @@ export const ExerciseArt = memo(function ExerciseArt({
   );
 });
 
-function Animated({ r, muscle }: { r: Resolved; muscle?: MuscleGroup }) {
+function Animated({ r, muscle, secondary }: { r: Resolved; muscle?: MuscleGroup; secondary?: MuscleGroup[] }) {
   const [t, setT] = useState(0);
   useEffect(() => {
     let raf = 0;
@@ -179,10 +180,58 @@ function Animated({ r, muscle }: { r: Resolved; muscle?: MuscleGroup }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
-  return <Scene r={r} j={mix(r.a, r.b, t)} muscle={muscle} ghost={null} showArrow={false} arrowWidth={1.8} />;
+  return <Scene r={r} j={mix(r.a, r.b, t)} muscle={muscle} secondary={secondary} ghost={null} showArrow={false} arrowWidth={1.8} />;
 }
 
 /** Compatibilidad con el código anterior. */
 export function sceneFor(ex: ArtExercise): string {
   return templateKeyFor(ex);
+}
+
+/** Señal de técnica anclada a una articulación (se numera sobre el dibujo y se explica debajo). */
+export interface Cue {
+  at: 'head' | 'neck' | 'shL' | 'el' | 'ha' | 'hip' | 'kn' | 'an' | 'to';
+  text: string;
+  /** Fotograma donde se marca: 1 inicio, 2 recorrido, 3 final (por defecto 2). */
+  frame?: 1 | 2 | 3;
+}
+
+/**
+ * Secuencia de tres fotogramas (inicio, recorrido y final) con el número de cada fase y
+ * las señales de técnica marcadas sobre el cuerpo.
+ */
+export function ExerciseSequence({ exercise, cues = [], labels = ['Inicio', 'Recorrido', 'Final'] }: { exercise: ArtExercise; cues?: Cue[]; labels?: [string, string, string] }) {
+  const key = templateKeyFor(exercise);
+  const r = getResolved(key);
+  const frames = [r.a, mix(r.a, r.b, 0.5), r.b];
+  return (
+    <div className="ex-seq" data-template={key}>
+      {frames.map((j, i) => {
+        const frame = (i + 1) as 1 | 2 | 3;
+        const marks = cues.map((c, n) => ({ c, n })).filter(({ c }) => (c.frame ?? 2) === frame);
+        return (
+          <figure key={i}>
+            <svg viewBox={r.crop} role="img" aria-label={`${labels[i]}${marks.length ? `: ${marks.map(({ c }) => c.text).join(', ')}` : ''}`}>
+              <Scene r={r} j={j} muscle={exercise.primaryMuscle} secondary={exercise.secondaryMuscles} ghost={null} showArrow={frame === 2} arrowWidth={2.2}>
+                {marks.map(({ c, n }) => {
+                  const p = j[c.at] as [number, number];
+                  return (
+                    <g key={n} className="cue-mark">
+                      <circle cx={p[0]} cy={p[1]} r={4.2} />
+                      <text x={p[0]} y={p[1] + 1.7} textAnchor="middle">
+                        {n + 1}
+                      </text>
+                    </g>
+                  );
+                })}
+              </Scene>
+            </svg>
+            <figcaption>
+              <span className="ex-seq-num">{frame}</span> {labels[i]}
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
 }

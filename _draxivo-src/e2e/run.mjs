@@ -79,7 +79,7 @@ await step('Crear rutina con ejercicios, superserie y calentamiento', async () =
   await search.fill('press de banca con barra');
   await page.getByRole('button', { name: /^Press de banca con barra/ }).click();
   await search.fill('remo con barra');
-  await page.getByRole('button', { name: /^Remo con barra/ }).click();
+  await page.getByRole('button', { name: /^Remo con barra Espalda/ }).click();
   await page.getByRole('button', { name: 'Añadir 2' }).click();
   await page.getByRole('button', { name: '+ Calentamiento' }).first().click();
   await page.getByRole('button', { name: /Opciones de Press de banca/ }).click();
@@ -279,7 +279,7 @@ await step('Teclado: buscador de ejercicios escribiendo letra a letra', async ()
   assert(await s.evaluate((el) => el === document.activeElement), 'el foco salió del buscador al seleccionar');
   await s.press('Control+A');
   await page.keyboard.type('remo con barra', { delay: 35 });
-  await page.getByRole('button', { name: /^Remo con barra/ }).click();
+  await page.getByRole('button', { name: /^Remo con barra Espalda/ }).click();
   await page.getByRole('button', { name: 'Añadir 2' }).click();
   await page.locator('.wex-name h3', { hasText: 'Press inclinado con mancuernas' }).waitFor();
   await page.locator('.wex-name h3', { hasText: 'Remo con barra' }).waitFor();
@@ -414,11 +414,25 @@ await step('Notificación al terminar el descanso con la app en segundo plano', 
   await page.getByRole('heading', { name: 'Hoy' }).waitFor();
 });
 
+await step('Ilustración paso a paso: inicio, recorrido y final con señales de técnica', async () => {
+  await go('/exercises/ex-sentadilla');
+  const howto = page.locator('.howto');
+  await howto.waitFor();
+  assert((await howto.locator('.ex-seq figure').count()) === 3, 'faltan los tres fotogramas');
+  for (const t of ['Inicio', 'Recorrido', 'Final']) await howto.locator('figcaption', { hasText: t }).waitFor();
+  const marks = await howto.locator('.cue-mark').count();
+  const items = await howto.locator('.cue-list li').count();
+  assert(items >= 2 && marks === items, `señales: ${marks} marcas, ${items} explicaciones`);
+  await howto.getByText('Cadera atrás y abajo').waitFor();
+  await page.locator('.ex-hero .fig-hl2, .ex-seq .fig-hl2, .ex-seq .fig-hl2-fill').first().waitFor({ state: 'attached' });
+  await shot('50-paso-a-paso');
+});
+
 await step('Biblioteca ampliada: búsqueda, filtros por grupo, material y nivel', async () => {
   await go('/exercises');
   const rows = page.locator('.list .row-button');
   const subs = () => page.locator('.list .row-button .row-subtitle').allInnerTexts();
-  assert((await rows.count()) >= 200, 'biblioteca con pocos ejercicios: ' + (await rows.count()));
+  assert((await rows.count()) >= 440, 'biblioteca con pocos ejercicios: ' + (await rows.count()));
   const search = page.getByRole('searchbox', { name: 'Buscar ejercicio' });
   // Por nombre, por nombre en inglés y por material.
   await search.fill('hip thrust');
@@ -522,8 +536,8 @@ await step('Ilustraciones: cada ejercicio de la biblioteca tiene la suya', async
   assert(new Set(data).size >= 90, 'pocas ilustraciones distintas: ' + new Set(data).size);
   await go('/exercises/ex-sentadilla');
   await page.locator('.ex-hero svg').waitFor();
-  await page.getByText('Posición inicial').waitFor();
-  await page.getByText('Posición final').waitFor();
+  await page.locator('.ex-seq figcaption', { hasText: 'Inicio' }).waitFor();
+  await page.locator('.ex-seq figcaption', { hasText: 'Final' }).waitFor();
 });
 
 await step('Centrado del número de sesiones (1 y 2 dígitos, varias anchuras)', async () => {

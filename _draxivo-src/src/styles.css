@@ -3468,3 +3468,119 @@ input.chip {
 .planned-head.cols-int {
   grid-template-columns: 36px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
 }
+
+/* Figura más descriptiva: secundarios, cara y manos */
+.fig-hl2 {
+  stroke: color-mix(in srgb, var(--fig-hl) 45%, var(--fig));
+}
+.fig-hl2-fill {
+  fill: color-mix(in srgb, var(--fig-hl) 45%, var(--fig));
+}
+.fig-far-fill {
+  fill: var(--fig-far);
+}
+.fig-eye {
+  fill: var(--art-bg);
+}
+
+/* Secuencia 1-2-3 con señales de técnica */
+.ex-seq {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ex-seq figure {
+  margin: 0;
+  background: var(--art-bg);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ex-seq svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ex-seq figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-2);
+  padding: 2px 0 7px;
+}
+.ex-seq-num,
+.cue-num {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.cue-mark circle {
+  fill: var(--warn);
+  stroke: var(--art-bg);
+  stroke-width: 1;
+}
+.cue-mark text {
+  fill: var(--art-bg);
+  font-size: 5px;
+  font-weight: 700;
+  font-family: var(--font);
+}
+.cue-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.cue-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 15px;
+}
+.cue-list .cue-num {
+  background: var(--warn);
+  color: var(--art-bg);
+  margin-top: 1px;
+}
+.cue-where {
+  color: var(--text-3);
+  font-size: 13px;
+}
+.howto {
+  margin-top: 4px;
+}
+.howto-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.howto-legend .lg {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.lg-main {
+  background: var(--fig-hl);
+}
+.lg-soft {
+  background: color-mix(in srgb, var(--fig-hl) 45%, var(--fig));
+  margin-left: 6px;
+}
+.guide-sheet .howto {
+  margin-top: 14px;
+}

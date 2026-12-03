@@ -12,7 +12,7 @@ import { LineChart } from '../ui/charts';
 import { ActionMenu, Button, Empty, IconButton, List, Loading, Page, Row, Section, Segmented, Tag, useConfirm } from '../ui/kit';
 import { ExerciseArt } from '../ui/ExerciseArt';
 import { LEVELS, PATTERN_LABEL, alternativesFor, catalogEntry } from '../data/catalog';
-import { ExerciseFilters, GuideSections, GuideTags, exerciseMeta, useExerciseFilter } from './ExerciseGuide';
+import { ExerciseFilters, GuideSections, GuideTags, HowToSequence, exerciseMeta, useExerciseFilter } from './ExerciseGuide';
 import { ExerciseForm, useExercises, useWorkouts } from './shared';
 import { fmtPR, fmtSet } from './WorkoutSummary';
 
@@ -164,19 +164,12 @@ export function ExerciseDetail({ id }: { id: string }) {
       <div className="ex-hero">
         <ExerciseArt exercise={ex} size="fill" mode={reduceMotion ? 'static' : 'animated'} label={`Demostración de ${ex.name}`} />
       </div>
-      <div className="pose-pair">
-        <figure>
-          <ExerciseArt exercise={ex} size="fill" pose="a" label={`${ex.name}: posición inicial`} />
-          <figcaption>Posición inicial</figcaption>
-        </figure>
-        <figure>
-          <ExerciseArt exercise={ex} size="fill" pose="b" label={`${ex.name}: posición final`} />
-          <figcaption>Posición final</figcaption>
-        </figure>
-      </div>
       <h2 className="page-title-inline mt-lg">{ex.name}</h2>
       <p className="muted">{exerciseMeta(ex)}</p>
       <GuideTags ex={ex} />
+      <Section title="Cómo se hace">
+        <HowToSequence ex={ex} />
+      </Section>
       <GuideSections ex={ex} />
       {ex.notes && (
         <Section title="Notas personales">

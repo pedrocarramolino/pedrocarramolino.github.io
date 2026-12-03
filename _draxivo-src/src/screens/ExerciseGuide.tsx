@@ -5,10 +5,10 @@ import { CircleAlert, House, Search, ShieldCheck } from 'lucide-react';
 import type { Equipment, Exercise } from '../db/types';
 import { useMediaQuery } from '../app/hooks';
 import { navigate } from '../app/router';
-import { FILTER_GROUPS, LEVELS, catalogEntry, guideFor, levelOf, searchText, type Level } from '../data/catalog';
+import { FILTER_GROUPS, LEVELS, catalogEntry, cuesFor, guideFor, levelOf, searchText, type Level } from '../data/catalog';
 import { LEGACY_INSTRUCTIONS } from '../data/catalog/legacy';
 import { EQUIPMENT, MUSCLES } from '../lib/labels';
-import { ExerciseArt } from '../ui/ExerciseArt';
+import { ExerciseArt, ExerciseSequence } from '../ui/ExerciseArt';
 import { Button, Input, Section, Sheet, cx } from '../ui/kit';
 import { normalize } from '../lib/text';
 
@@ -217,9 +217,36 @@ export function ExerciseGuideSheet({ ex, onClose, action, showDetailLink = true 
           </div>
           <h2 className="guide-title">{ex.name}</h2>
           <GuideTags ex={ex} />
+          <HowToSequence ex={ex} />
           <GuideSections ex={ex} compact />
         </div>
       )}
     </Sheet>
+  );
+}
+
+/** Secuencia 1-2-3 con las señales numeradas y su explicación. */
+export function HowToSequence({ ex }: { ex: Exercise }) {
+  const cues = cuesFor(ex);
+  return (
+    <div className="howto">
+      <ExerciseSequence exercise={ex} cues={cues} />
+      {cues.length > 0 && (
+        <ol className="cue-list" aria-label="Fíjate en">
+          {cues.map((c, i) => (
+            <li key={i}>
+              <span className="cue-num">{i + 1}</span>
+              <span>
+                {c.text}
+                <span className="cue-where"> · paso {c.frame ?? 2}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="howto-legend">
+        <i className="lg lg-main" /> Músculo principal <i className="lg lg-soft" /> Secundarios <span>· La flecha del paso 2 marca la trayectoria</span>
+      </p>
+    </div>
   );
 }

@@ -4,8 +4,10 @@ import { BICEPS, FOREARMS, TRICEPS } from './arms';
 import { CARDIO, CORE, FULL_BODY, MOBILITY } from './core';
 import { CALVES, GLUTES, HAMSTRINGS, QUADS } from './legs';
 import { PATTERN_GUIDE } from './patterns';
+import { PATTERN_CUES } from './cues';
 import { BACK, CHEST, SHOULDERS } from './upper';
 import { EXTRA } from './extra';
+import { EXTRA2 } from './extra2';
 import type { CatalogEntry, Level } from './types';
 
 export type { CatalogEntry, Level, Pattern, Role } from './types';
@@ -24,6 +26,7 @@ const PER_SIDE = new Set([
 export const CATALOG: CatalogEntry[] = [
   ...CHEST, ...BACK, ...SHOULDERS, ...BICEPS, ...TRICEPS, ...FOREARMS, ...QUADS, ...HAMSTRINGS, ...GLUTES, ...CALVES, ...CORE, ...FULL_BODY, ...CARDIO, ...MOBILITY,
   ...EXTRA,
+  ...EXTRA2,
 ].map((e) => (PER_SIDE.has(e.id) ? { ...e, perSide: true } : e));
 
 const BY_ID = new Map(CATALOG.map((e) => [e.id, e]));
@@ -95,4 +98,10 @@ export function alternativesFor<E extends Pick<Exercise, 'id' | 'primaryMuscle' 
 export function searchText(ex: Pick<Exercise, 'id' | 'name'>): string {
   const e = catalogEntry(ex);
   return [ex.name, ...(e?.aka ?? [])].join(' ');
+}
+
+/** Señales de técnica para marcar sobre la ilustración. */
+export function cuesFor(ex: Pick<Exercise, 'id'>) {
+  const e = catalogEntry(ex);
+  return e ? PATTERN_CUES[e.pattern] : [];
 }
